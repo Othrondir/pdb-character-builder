@@ -20,6 +20,8 @@ import {
   computeSavingThrowTotals,
   computeTotalBab,
 } from '@rules-engine/feats/bab-calculator';
+import { getAutoGrantedFeatIdsThroughClassLevel } from '@rules-engine/feats/feat-eligibility';
+import type { CanonicalId } from '@rules-engine/contracts/canonical-id';
 import { useBodyScrollLock } from '@planner/lib/a11y/use-body-scroll-lock';
 
 const ATTRIBUTE_LABELS: Record<AttributeKey, string> = {
@@ -240,6 +242,8 @@ const WEAPON_FOCUS_FEAT_IDS = new Set(
     .map((feat) => feat.id),
 );
 
+const WEAPON_FINESSE_FEAT_ID = 'feat:weapfinesse';
+
 // Phase 14-05 — local `computeModifier(score)` (formerly inlined the
 // magic-10 formula) deleted; all call sites below resolve to the
 // canonical `abilityModifier` import from `@rules-engine/foundation`.
@@ -335,6 +339,40 @@ function formatAttackSequence(bab: number, attackBonus = 0): string {
 
 function hasWeaponFocusFeat(featIds: string[]): boolean {
   return featIds.some((featId) => WEAPON_FOCUS_FEAT_IDS.has(featId));
+}
+
+function collectAutoGrantedFeatIds(
+  classLevels: Record<string, number>,
+): Set<string> {
+  const featIds = new Set<string>();
+
+  for (const [classId, classLevel] of Object.entries(classLevels)) {
+    for (const featId of getAutoGrantedFeatIdsThroughClassLevel(
+      classId as CanonicalId,
+      classLevel,
+      compiledFeatCatalog.classFeatLists,
+    )) {
+      featIds.add(featId);
+    }
+  }
+
+  return featIds;
+}
+
+function getAttackAbilityBonus(
+  classLevels: Record<string, number>,
+  attributes: Record<AttributeKey, number>,
+  featIds: Set<string>,
+): number {
+  if ((classLevels['class:swashbuckler'] ?? 0) > 0) {
+    return abilityModifier(attributes.int);
+  }
+
+  if (featIds.has(WEAPON_FINESSE_FEAT_ID)) {
+    return abilityModifier(attributes.dex);
+  }
+
+  return abilityModifier(attributes.str);
 }
 
 interface EquipmentOptionDialogProps {
@@ -620,7 +658,15 @@ function StatsPanel() {
           reflex: savingThrows.reflex + equipmentSavingThrowBonus,
           will: savingThrows.will + equipmentSavingThrowBonus,
         };
-  const attackAbilityBonus = abilityModifier(finalAttributes.str);
+  const effectiveFeatIds = collectAutoGrantedFeatIds(classLevels);
+  for (const featId of selectedFeatIds) {
+    effectiveFeatIds.add(featId);
+  }
+  const attackAbilityBonus = getAttackAbilityBonus(
+    classLevels,
+    finalAttributes,
+    effectiveFeatIds,
+  );
   const weaponFocusAttackBonus = hasWeaponFocusFeat(selectedFeatIds) ? 1 : 0;
   const attacksDisplay =
     bab === null

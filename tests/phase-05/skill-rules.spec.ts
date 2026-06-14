@@ -80,6 +80,28 @@ describe('phase 05 skill rules', () => {
     });
   });
 
+  it('treats Diplomacia as a Brujo class skill', () => {
+    const evaluation = evaluateSkillSnapshot({
+      catalog: compiledSkillCatalog,
+      levels: [
+        createLevel(1, {
+          allocations: [{ rank: 4, skillId: 'skill:diplomacia' }],
+          classId: 'class:warlock',
+          intelligenceModifier: 0,
+          skillPointsBase: 2,
+        }),
+      ],
+    });
+
+    expect(evaluation.levels[0]?.status).toBe('legal');
+    expect(evaluation.levels[0]?.allocations[0]).toMatchObject({
+      cap: 4,
+      costType: 'class',
+      spentPoints: 4,
+      status: 'legal',
+    });
+  });
+
   it('blocks compiled heavy-armor tumble restrictions when override is present', () => {
     // The extracted catalog does not include restriction overrides (those
     // require manual curation from server rules). This test verifies the

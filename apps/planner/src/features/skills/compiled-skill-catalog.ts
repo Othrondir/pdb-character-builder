@@ -2,6 +2,10 @@ import type { SkillCatalog } from '@data-extractor/contracts/skill-catalog';
 import { compiledSkillCatalog as extractedSkillCatalog } from '@planner/data/compiled-skills';
 import { getPlannerVariantIdsForDataId } from '@planner/features/level-progression/class-id-aliases';
 
+const CURATED_CLASS_SKILL_ADDITIONS: Record<string, readonly string[]> = {
+  'skill:diplomacia': ['class:warlock'],
+};
+
 function expandClassSkillIds(classIds: readonly string[]) {
   const expanded = new Set(classIds);
   for (const classId of classIds) {
@@ -16,7 +20,10 @@ export const compiledSkillCatalog: SkillCatalog = {
   ...extractedSkillCatalog,
   skills: extractedSkillCatalog.skills.map((skill) => ({
     ...skill,
-    defaultClassIds: expandClassSkillIds(skill.defaultClassIds),
+    defaultClassIds: expandClassSkillIds([
+      ...skill.defaultClassIds,
+      ...(CURATED_CLASS_SKILL_ADDITIONS[skill.id] ?? []),
+    ]),
   })),
 };
 

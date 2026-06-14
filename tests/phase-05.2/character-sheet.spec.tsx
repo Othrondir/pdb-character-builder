@@ -238,6 +238,45 @@ describe('phase 05.2 character sheet', () => {
     expect(getAttacksValue()).toBe('+8 / +3');
   });
 
+  it('uses Dexterity instead of Strength for visible attacks when Sutileza is selected', () => {
+    const foundation = useCharacterFoundationStore.getState();
+    foundation.setRace('race:human' as any);
+    foundation.setBaseAttribute('str', 10);
+    foundation.setBaseAttribute('dex', 16);
+    for (let level = 1; level <= 6; level += 1) {
+      useLevelProgressionStore
+        .getState()
+        .setLevelClassId(
+          level as ProgressionLevel,
+          'class:fighter' as CanonicalId,
+        );
+    }
+    useFeatStore
+      .getState()
+      .setGeneralFeat(1 as ProgressionLevel, 'feat:weapfinesse' as CanonicalId);
+
+    render(createElement(CharacterSheet));
+
+    expect(getDerivedValue('BAB')).toBe('+6');
+    expect(getAttacksValue()).toBe('+9 / +4');
+  });
+
+  it('uses Intelligence for visible attacks when the character is an Espadachin', () => {
+    const foundation = useCharacterFoundationStore.getState();
+    foundation.setRace('race:human' as any);
+    foundation.setBaseAttribute('str', 14);
+    foundation.setBaseAttribute('dex', 16);
+    foundation.setBaseAttribute('int', 18);
+    useLevelProgressionStore
+      .getState()
+      .setLevelClassId(1 as ProgressionLevel, 'class:swashbuckler' as CanonicalId);
+
+    render(createElement(CharacterSheet));
+
+    expect(getDerivedValue('BAB')).toBe('+1');
+    expect(getAttacksValue()).toBe('+5');
+  });
+
   it('adds a single weapon focus bonus to every visible attack', () => {
     const foundation = useCharacterFoundationStore.getState();
     foundation.setRace('race:human' as any);
