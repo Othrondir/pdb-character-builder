@@ -114,6 +114,39 @@ describe('ResumenBoard', () => {
     expect(share).toBeEnabled();
   });
 
+  it('renders skill assignments by level instead of final skill totals', () => {
+    currentModel.skills = [
+      {
+        allocationLabel: 'N1 +4, N2 +1',
+        allocations: [
+          { label: 'N1 +4', level: 1 as any, ranks: 4 },
+          { label: 'N2 +1', level: 2 as any, ranks: 1 },
+        ],
+        skillId: 'skill:esconderse',
+        skillLabel: 'Esconderse',
+      },
+    ];
+
+    render(createElement(ResumenBoard));
+
+    const skillsSection = document.querySelector(
+      '[aria-labelledby="resumen-skills-heading"]',
+    ) as HTMLElement;
+    expect(skillsSection).toBeInTheDocument();
+    expect(
+      within(skillsSection).getByRole('columnheader', {
+        name: shellCopyEs.resumen.columnLabels.skillAllocationsByLevel,
+      }),
+    ).toBeInTheDocument();
+    expect(within(skillsSection).getByText('Esconderse')).toBeInTheDocument();
+    expect(within(skillsSection).getByText('N1 +4, N2 +1')).toBeInTheDocument();
+    expect(
+      within(skillsSection).queryByRole('columnheader', {
+        name: shellCopyEs.resumen.columnLabels.skillTotal,
+      }),
+    ).not.toBeInTheDocument();
+  });
+
   it('disables Exportar/Compartir when the build is not projectable (Phase 08 Task 4 UAT regression)', () => {
     // Remove the projectable seed from beforeEach — simulates the UAT flow of
     // opening Resumen before picking a race or alignment. The raw ZodError the

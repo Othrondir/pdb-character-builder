@@ -8,16 +8,12 @@ import { compiledSkillCatalog } from '@planner/features/skills/compiled-skill-ca
 import { compiledFeatCatalog } from '@planner/features/feats/compiled-feat-catalog';
 import { phase03FoundationFixture } from '@planner/features/character-foundation/foundation-fixture';
 import { computeFinalAttributeTotals } from '@planner/features/character-foundation/final-attributes';
-import { getFoundationSkillBonuses } from '@planner/features/skills/skill-inputs';
 import { formatDatasetLabel } from '@planner/data/ruleset-version';
 import { shellCopyEs } from '@planner/lib/copy/es';
 import {
   computeSavingThrowTotals,
   computeTotalBab,
 } from '@rules-engine/feats/bab-calculator';
-import { abilityModifier } from '@rules-engine/foundation';
-import type { CanonicalId } from '@rules-engine/contracts/canonical-id';
-import type { AttributeKey } from '@planner/features/character-foundation/foundation-fixture';
 import type { ProgressionLevel } from '@planner/lib/sections';
 
 type ProgressionRow = {
@@ -34,11 +30,14 @@ type ProgressionRow = {
 };
 
 type SkillRow = {
+  allocationLabel: string;
+  allocations: {
+    label: string;
+    level: ProgressionLevel;
+    ranks: number;
+  }[];
   skillId: string;
   skillLabel: string;
-  ranks: number;
-  abilityMod: number;
-  total: number;
 };
 
 export interface ResumenViewModel {
@@ -52,11 +51,6 @@ export interface ResumenViewModel {
   progression: ProgressionRow[];
   skills: SkillRow[];
 }
-
-// Phase 14-05 — local `abilityModifier(score)` removed; the canonical
-// helper is imported from `@rules-engine/foundation` at the top of this
-// file. Call sites below (line ~184) keep their syntax unchanged because
-// the imported symbol is named identically.
 
 function findRaceLabel(raceId: string | null): string {
   if (!raceId) return shellCopyEs.resumen.notAvailable;
@@ -87,6 +81,19 @@ function findClassLabel(classId: string | null): string | null {
 function findFeatLabel(featId: string | null): string | null {
   if (!featId) return null;
   return compiledFeatCatalog.feats.find((f) => f.id === featId)?.label ?? null;
+}
+
+function formatSkillRanks(ranks: number): string {
+  return Number.isInteger(ranks)
+    ? String(ranks)
+    : String(ranks).replace('.', ',');
+}
+
+function formatSkillAllocationLabel(
+  level: ProgressionLevel,
+  ranks: number,
+): string {
+  return `N${level} +${formatSkillRanks(ranks)}`;
 }
 
 /**
@@ -165,43 +172,36 @@ export function useResumenViewModel(): ResumenViewModel {
     };
   });
 
-  // --- Skills: total ranks across levels + ability modifier from final attribute total ---
-  // Inline ability-total reconstruction (Phase 12.9-01 / D-08): ResumenViewModel no
-  // longer exposes attributes[], but skill rows still need a per-key total to compute
-  // the ability modifier. Recompute locally from base + racial + level-up deltas.
-  const abilityTotalByKey = computeFinalAttributeTotals(
-    foundation.baseAttributes,
-    foundation.racialModifiers,
-    progression.levels,
-    {
-      raceId: foundation.raceId,
-      subraceId: foundation.subraceId,
-    },
-  );
-  const skillBonuses = getFoundationSkillBonuses(foundation);
-
-  const rankByskillId = new Map<string, number>();
+  // --- Skills: per-level assignment guide for reproducing the build in-game ---
+  const allocationsBySkillId = new Map<string, SkillRow['allocations']>();
   for (const lvSkill of skills.levels) {
     for (const alloc of lvSkill.allocations) {
-      rankByskillId.set(alloc.skillId, (rankByskillId.get(alloc.skillId) ?? 0) + alloc.rank);
+      const skillAllocations = allocationsBySkillId.get(alloc.skillId) ?? [];
+      skillAllocations.push({
+        label: formatSkillAllocationLabel(lvSkill.level, alloc.rank),
+        level: lvSkill.level,
+        ranks: alloc.rank,
+      });
+      allocationsBySkillId.set(alloc.skillId, skillAllocations);
     }
   }
 
   const skillRows: SkillRow[] = compiledSkillCatalog.skills
     .slice()
     .sort((a, b) => a.label.localeCompare(b.label))
-    .map((skill) => {
-      const ranks = rankByskillId.get(skill.id) ?? 0;
-      const abilityScore = abilityTotalByKey[skill.abilityKey as AttributeKey] ?? 10;
-      const abilityMod = abilityModifier(abilityScore);
-      const skillBonus = skillBonuses[skill.id as CanonicalId] ?? 0;
-      return {
+    .flatMap((skill) => {
+      const allocations = allocationsBySkillId.get(skill.id) ?? [];
+      if (allocations.length === 0) {
+        return [];
+      }
+
+      allocations.sort((left, right) => left.level - right.level);
+      return [{
+        allocationLabel: allocations.map((entry) => entry.label).join(', '),
+        allocations,
         skillId: skill.id,
         skillLabel: skill.label,
-        ranks,
-        abilityMod,
-        total: ranks + abilityMod + skillBonus,
-      };
+      }];
     });
 
   return {

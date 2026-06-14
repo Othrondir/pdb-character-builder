@@ -23,6 +23,7 @@ export const shellCopyEs = {
       classFeat: 'Dote de clase',
       edit: 'Editar',
       skill: 'Habilidad',
+      skillAllocationsByLevel: 'Asignación por nivel',
       ranks: 'Rangos',
       abilityMod: 'Mod. atr.',
       skillTotal: 'Total',

@@ -35,8 +35,7 @@ describe('useResumenViewModel', () => {
   // Resumen route no longer renders an attributes table (identity-header
   // replaces it in Plan 02). The previous "emits six attribute rows ..." and
   // "derives ability modifier ..." cases exercised deleted surface and are
-  // dropped here. Ability-total reconstruction survives inline in the skills
-  // section (still covered by the skills regression below).
+  // dropped here.
 
   it('emits progression rows for all 20 levels; empty classes render null classLabel (UAT-2026-04-20 P6)', () => {
     const { result } = renderHook(() => useResumenViewModel());
@@ -89,11 +88,38 @@ describe('useResumenViewModel', () => {
     expect(level16.cumulativeWill).toBe(9);
   });
 
-  it('emits a skill row for every compiled skill, sorted alphabetically', () => {
+  it('emits no skill rows when no ranks have been assigned', () => {
     const { result } = renderHook(() => useResumenViewModel());
-    expect(result.current.skills.length).toBeGreaterThan(0);
+    expect(result.current.skills).toEqual([]);
+  });
+
+  it('emits per-level skill assignment labels for reproducing the build in-game', () => {
+    const skillStore = useSkillStore.getState();
+    skillStore.setSkillRank(1 as any, 'skill:esconderse' as any, 4);
+    skillStore.setSkillRank(2 as any, 'skill:esconderse' as any, 1);
+    skillStore.setSkillRank(3 as any, 'skill:escuchar' as any, 1);
+
+    const { result } = renderHook(() => useResumenViewModel());
     const labels = result.current.skills.map((s) => s.skillLabel);
     const sorted = [...labels].sort((a, b) => a.localeCompare(b));
+
     expect(labels).toEqual(sorted);
+    expect(
+      result.current.skills.find((s) => s.skillId === 'skill:esconderse'),
+    ).toMatchObject({
+      allocationLabel: 'N1 +4, N2 +1',
+      allocations: [
+        { label: 'N1 +4', level: 1, ranks: 4 },
+        { label: 'N2 +1', level: 2, ranks: 1 },
+      ],
+      skillLabel: 'Esconderse',
+    });
+    expect(
+      result.current.skills.find((s) => s.skillId === 'skill:escuchar'),
+    ).toMatchObject({
+      allocationLabel: 'N3 +1',
+      allocations: [{ label: 'N3 +1', level: 3, ranks: 1 }],
+      skillLabel: 'Escuchar',
+    });
   });
 });

@@ -12,7 +12,7 @@ interface ResumenTableProps {
  *
  *   1. Details header           (single label above the framed data blocks)
  *   2. Progresión block         (20-row × 9-col table, full-width via --progresion modifier)
- *   3. Habilidades block        (39-row × 4-col table, full-width via --habilidades modifier)
+ *   3. Habilidades block        (assigned skills × 2-col table, full-width via --habilidades modifier)
  *
  * Identity was removed from this header because the surrounding shell already surfaces
  * character identity and dataset context; this screen label should stay terse.
@@ -81,7 +81,7 @@ export function ResumenTable({ model, onEditLevel }: ResumenTableProps) {
         </table>
       </section>
 
-      {/* Block 2: Habilidades (39 rows × 4 cols — full-width via BEM modifier) */}
+      {/* Block 2: Habilidades (assigned skills × 2 cols — full-width via BEM modifier) */}
       <section
         className="resumen-table__block resumen-table__block--habilidades nwn-frame"
         aria-labelledby="resumen-skills-heading"
@@ -93,20 +93,22 @@ export function ResumenTable({ model, onEditLevel }: ResumenTableProps) {
           <thead>
             <tr>
               <th scope="col">{copy.columnLabels.skill}</th>
-              <th scope="col">{copy.columnLabels.ranks}</th>
-              <th scope="col">{copy.columnLabels.abilityMod}</th>
-              <th scope="col">{copy.columnLabels.skillTotal}</th>
+              <th scope="col">{copy.columnLabels.skillAllocationsByLevel}</th>
             </tr>
           </thead>
           <tbody>
-            {model.skills.map((s) => (
-              <tr key={s.skillId}>
-                <th scope="row">{s.skillLabel}</th>
-                <td>{s.ranks}</td>
-                <td>{s.abilityMod >= 0 ? `+${s.abilityMod}` : s.abilityMod}</td>
-                <td>{s.total}</td>
+            {model.skills.length === 0 ? (
+              <tr>
+                <td colSpan={2}>{dash}</td>
               </tr>
-            ))}
+            ) : (
+              model.skills.map((s) => (
+                <tr key={s.skillId}>
+                  <th scope="row">{s.skillLabel}</th>
+                  <td>{s.allocationLabel}</td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </section>
