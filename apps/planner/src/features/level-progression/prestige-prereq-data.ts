@@ -391,7 +391,7 @@ export const PRESTIGE_PREREQ_OVERRIDES: Partial<
     minBab: 5,
     minSkillRanks: [
       skill('skill:intimidar', 8, 'Intimidar'),
-      skill('skill:superviviencia', 5, 'Superviviencia'),
+      skill('skill:supervivencia', 5, 'Supervivencia'),
       skill('skill:montar', 5, 'Montar'),
     ],
     requiredFeats: [feat('feat:barbarianrage', 'Furia')],
