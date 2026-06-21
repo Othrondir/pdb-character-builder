@@ -5,6 +5,7 @@ import { BuildProgressionBoard } from '@planner/features/level-progression/build
 import { SkillBoard } from '@planner/features/skills/skill-board';
 import { FeatBoard } from '@planner/features/feats/feat-board';
 import { ResumenBoard } from '@planner/features/summary/resumen-board';
+import { LevelGridBoard } from '@planner/features/summary/level-grid-board';
 import { shellCopyEs } from '@planner/lib/copy/es';
 
 export function CenterContent() {
@@ -12,6 +13,10 @@ export function CenterContent() {
   const activeOriginStep = usePlannerShellStore((state) => state.activeOriginStep);
   const expandedLevel = usePlannerShellStore((state) => state.expandedLevel);
   const activeLevelSubStep = usePlannerShellStore((state) => state.activeLevelSubStep);
+
+  if (activeView === 'grid') {
+    return <LevelGridBoard />;
+  }
 
   // Resumen view (dedicated screen per Phase 08 D-03)
   if (activeView === 'resumen') {

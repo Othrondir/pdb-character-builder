@@ -6,7 +6,10 @@ import { compiledRaceCatalog } from '@planner/data/compiled-races';
 import { plannerClassCatalog } from '@planner/features/level-progression/class-fixture';
 import { compiledSkillCatalog } from '@planner/features/skills/compiled-skill-catalog';
 import { compiledFeatCatalog } from '@planner/features/feats/compiled-feat-catalog';
-import { phase03FoundationFixture } from '@planner/features/character-foundation/foundation-fixture';
+import {
+  phase03FoundationFixture,
+  type AttributeKey,
+} from '@planner/features/character-foundation/foundation-fixture';
 import { computeFinalAttributeTotals } from '@planner/features/character-foundation/final-attributes';
 import { formatDatasetLabel } from '@planner/data/ruleset-version';
 import { shellCopyEs } from '@planner/lib/copy/es';
@@ -19,6 +22,7 @@ import type { ProgressionLevel } from '@planner/lib/sections';
 type ProgressionRow = {
   level: ProgressionLevel;
   classLabel: string | null;
+  abilityScores: Record<AttributeKey, number>;
   // Derived-stat columns are `number | null`. `null` means the rules-engine helper is
   // missing and the table renders em-dash. Never substitute `0`.
   cumulativeBab: number | null;
@@ -160,6 +164,7 @@ export function useResumenViewModel(): ResumenViewModel {
     return {
       level: lv.level,
       classLabel: findClassLabel(lv.classId),
+      abilityScores: abilityTotalsAtLevel,
       cumulativeBab: bab,
       cumulativeFort: saves?.fortitude ?? null,
       cumulativeRef: saves?.reflex ?? null,

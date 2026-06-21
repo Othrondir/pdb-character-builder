@@ -229,6 +229,14 @@ export function CreationStepper() {
 
       <div className="creation-stepper__bottom">
         <NwnButton
+          aria-current={activeView === 'grid' ? 'page' : undefined}
+          variant={activeView === 'grid' ? 'primary' : 'auxiliary'}
+          onClick={() => setActiveView('grid')}
+        >
+          {shellCopyEs.stepper.gridLabel}
+        </NwnButton>
+        <NwnButton
+          aria-current={activeView === 'resumen' ? 'page' : undefined}
           variant={activeView === 'resumen' ? 'primary' : 'auxiliary'}
           onClick={() => setActiveView('resumen')}
         >

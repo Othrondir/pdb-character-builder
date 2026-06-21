@@ -45,6 +45,20 @@ export const shellCopyEs = {
       body: 'Elige raza y alineamiento en Construcción para ver la ficha completa de tu personaje. Mientras tanto puedes importar un JSON.',
     },
   },
+  grid: {
+    heading: 'Tipo Grid',
+    description: 'Progresión compacta por nivel',
+    tableAria: 'Progresión completa del personaje en formato grid',
+    identityAria: 'Origen del personaje',
+    abilityLabels: {
+      str: 'FUE',
+      dex: 'DES',
+      con: 'CON',
+      int: 'INT',
+      wis: 'SAB',
+      cha: 'CAR',
+    },
+  },
   persistence: {
     saveDialog: {
       title: 'Guardar build',
@@ -475,6 +489,7 @@ export const shellCopyEs = {
     resetLevelConfirm: 'Se perderan las decisiones de este nivel. Continuar?',
     resetAllLabel: 'Reiniciar todo',
     resetAllConfirm: 'Se perdera toda la construccion del personaje. Continuar?',
+    gridLabel: 'Tipo Grid',
     resumenLabel: 'Resumen',
     openNav: 'Menú',
     closeNav: 'Cerrar menú',

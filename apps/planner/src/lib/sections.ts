@@ -43,7 +43,8 @@ export type ProgressionLevel =
 /**
  * Top-level view selection for the shell's center column.
  * 'creation' is the default (origin + progression editing).
+ * 'grid' is a read-only compact progression matrix.
  * 'resumen' is a dedicated stepper-bottom screen (Phase 08 D-03).
  * ('utilities' view removed per UAT-2026-04-20 G2.)
  */
-export type PlannerView = 'creation' | 'resumen';
+export type PlannerView = 'creation' | 'grid' | 'resumen';

@@ -51,6 +51,14 @@ const DEFAULT_MODEL: ResumenViewModel = {
   progression: Array.from({ length: 16 }, (_, i) => ({
     level: (i + 1) as 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16,
     classLabel: i === 3 ? 'Guerrero' : null,
+    abilityScores: {
+      str: 8,
+      dex: 8,
+      con: 8,
+      int: 8,
+      wis: 8,
+      cha: 8,
+    },
     cumulativeBab: null,
     cumulativeFort: null,
     cumulativeRef: null,

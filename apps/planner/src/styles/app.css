@@ -2300,6 +2300,146 @@ a {
   color: var(--color-text-muted);
   margin: 0;
 }
+
+/* ===== Tipo Grid: compact full-progression matrix ===== */
+.level-grid-board {
+  display: grid;
+  gap: var(--space-md);
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  padding: var(--space-lg);
+}
+.level-grid-board__header {
+  align-items: flex-end;
+  display: flex;
+  gap: var(--space-md);
+  justify-content: space-between;
+}
+.level-grid-board__header h2 {
+  color: var(--color-gold);
+  font-family: var(--font-display);
+  margin: 0;
+}
+.level-grid-board__header p {
+  color: var(--color-text-muted);
+  margin: var(--space-xs) 0 0;
+}
+.level-grid-board__dataset {
+  color: var(--color-gold-faded);
+  font-size: 0.875rem;
+  font-variant: small-caps;
+  text-align: right;
+}
+.level-grid-board__identity {
+  align-items: center;
+  background: linear-gradient(90deg, rgba(232, 213, 160, 0.08), transparent);
+  border-bottom: 1px solid var(--color-panel-edge);
+  border-top: 1px solid var(--color-panel-edge);
+  color: var(--color-text);
+  display: flex;
+  gap: var(--space-sm);
+  min-height: 2.5rem;
+  padding: var(--space-sm) var(--space-md);
+}
+.level-grid-board__identity span[aria-hidden="true"] {
+  color: var(--color-gold-faded);
+  font-size: 0.65rem;
+}
+.level-grid-board__frame {
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+}
+.level-grid-board__scroll {
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.level-grid-board__scroll:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: -2px;
+}
+.level-grid-table {
+  --level-grid-level-width: 3.5rem;
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 78rem;
+  table-layout: fixed;
+  width: 100%;
+}
+.level-grid-table th,
+.level-grid-table td {
+  background: rgba(11, 18, 24, 0.88);
+  border-bottom: 1px solid rgba(232, 213, 160, 0.12);
+  border-right: 1px solid rgba(232, 213, 160, 0.08);
+  color: var(--color-text-muted);
+  height: 2.75rem;
+  padding: var(--space-xs) var(--space-sm);
+  vertical-align: middle;
+}
+.level-grid-table thead th {
+  background:
+    linear-gradient(180deg, rgba(232, 213, 160, 0.18), rgba(11, 18, 24, 0.98));
+  border-bottom: 1px solid var(--color-gold-faded);
+  color: var(--color-gold);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  position: sticky;
+  text-align: center;
+  text-transform: uppercase;
+  top: 0;
+  z-index: 3;
+}
+.level-grid-table tbody tr.is-configured:hover td,
+.level-grid-table tbody tr.is-configured:hover th {
+  background: var(--color-selection);
+  color: var(--color-text);
+}
+.level-grid-table tbody tr.is-configured .level-grid-table__sticky-class {
+  color: var(--color-text);
+  font-weight: 600;
+}
+.level-grid-table__sticky-level {
+  left: 0;
+  position: sticky;
+  text-align: center;
+  width: var(--level-grid-level-width);
+  z-index: 2;
+}
+.level-grid-table__sticky-class {
+  left: var(--level-grid-level-width);
+  overflow: hidden;
+  position: sticky;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  width: 12rem;
+  z-index: 2;
+}
+.level-grid-table thead .level-grid-table__sticky-level,
+.level-grid-table thead .level-grid-table__sticky-class {
+  z-index: 4;
+}
+.level-grid-table__ability {
+  width: 3.25rem;
+}
+.level-grid-table__number {
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.level-grid-table__combat-start,
+.level-grid-table__feats-start {
+  border-left: 1px solid var(--color-gold-faded);
+}
+.level-grid-table__feat {
+  color: var(--color-text);
+  line-height: 1.25;
+  min-width: 12rem;
+}
+
 .save-slot-dialog, .load-slot-dialog {
   min-width: 20rem;
   padding: 1rem;
@@ -3005,6 +3145,30 @@ a {
     height: auto;
     overflow-y: visible;
     padding: var(--space-sm);
+  }
+
+  .level-grid-board {
+    height: auto;
+    overflow: visible;
+    padding: var(--space-sm);
+  }
+
+  .level-grid-board__header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  .level-grid-board__dataset {
+    text-align: left;
+  }
+
+  .level-grid-board__frame {
+    max-width: 100%;
+  }
+
+  .level-grid-board__scroll {
+    max-height: min(70vh, 42rem);
   }
 
   .resumen-board__header {

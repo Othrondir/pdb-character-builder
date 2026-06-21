@@ -47,11 +47,11 @@ export const usePlannerShellStore = create<PlannerShellState>((set) => ({
     set({ activeLevelSubStep, activeOriginStep: null, activeView: 'creation' }),
   setActiveView: (activeView) =>
     set(() => {
-      if (activeView === 'resumen') {
+      if (activeView !== 'creation') {
         return {
           activeView,
-          // Resumen owns the center column, but the stepper still needs the
-          // current progression cursor so L1 sub-options do not disappear.
+          // Read-only views own the center column, but the stepper still needs
+          // the current progression cursor so L1 sub-options do not disappear.
           activeOriginStep: null,
           mobileNavOpen: false,
         };
