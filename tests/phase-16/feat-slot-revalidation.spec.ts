@@ -94,4 +94,32 @@ describe('Phase 16 — feat slot revalidation', () => {
 
     expect(revalidated[0]).toMatchObject({ level: 1, status: 'legal' });
   });
+
+  it('rejects heavy armor when Maestro de múltiples formas only grants medium armor', () => {
+    const revalidated = revalidateFeatSnapshotAfterChange({
+      classCatalog: compiledClassCatalog,
+      featCatalog: compiledFeatCatalog,
+      levels: [
+        level(6, {
+          buildState: buildState({
+            activeClassIdAtLevel: 'class:maestro-formas',
+            characterLevel: 6,
+            classLevels: {
+              'class:sorcerer': 5,
+              'class:maestro-formas': 1,
+            },
+            selectedFeatIds: new Set([
+              'feat:competenciaarmaduraintermedia',
+            ]),
+          }),
+          generalFeatIds: ['feat:competenciaarmadurapesada'],
+        }),
+      ],
+    });
+
+    expect(revalidated[0]).toMatchObject({
+      level: 6,
+      status: 'illegal',
+    });
+  });
 });

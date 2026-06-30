@@ -396,52 +396,78 @@ export function FeatSheet({
   // instead of re-setting the same id. Second click = un-select.
   const currentRecord = featLevels.find((r) => r.level === activeLevel);
 
-  // Phase 12.8-03 (D-04, UAT-2026-04-23 F3) — auto-scroll to the general
-  // section when the class-bonus slot fills. Without this the viewport
-  // stays on the class section and the user's second click lands on
-  // class rows again (UAT evidence: counter stuck at 1/2 with the first
-  // pick overwritten). Uses `block: 'nearest'` so wider viewports where
-  // the general section is already visible do not get a gratuitous
-  // scroll.
-  //
-  // Guard: only trigger on an actual null → non-null transition.
-  // `prevClassFeatIdRef.current` starts `undefined` so the initial-mount
-  // case (revisited level with classFeatId already set) is rejected by
-  // the `prev === null` check — we only scroll on a fresh pick.
-  const prevClassFeatIdRef = useRef<string | null | undefined>(undefined);
+  const resolveSlotStatus = (slot: FeatSlotKind) =>
+    boardView.slotStatuses.find((status) => status.slot === slot) ?? null;
+
+  const classSlotStatus = resolveSlotStatus('class-bonus');
+  const raceBonusSlotStatus = resolveSlotStatus('race-bonus');
+  const generalSlotStatus = resolveSlotStatus('general');
+
+  // Phase 12.8-03 + quick 260630-a1d — auto-scroll to whichever slot becomes
+  // current after a pick. This generalizes the old class→general special case
+  // so class→race and race→general behave the same way.
+  const prevSequentialStepRef = useRef<FeatSlotKind | null | undefined>(
+    undefined,
+  );
   useEffect(() => {
-    const prev = prevClassFeatIdRef.current;
-    const next = currentRecord?.classFeatId ?? null;
-    if (prev === null && next !== null) {
-      // UAT-2026-04-24 gap F3-AUTO-SCROLL-RAF — the previous RAF +
-      // `scrollIntoView({behavior:'smooth'})` combo silently no-ops on the
-      // nested `aside.feat-sheet` scrollable ancestor in real Chrome (DOM
-      // evidence: scrollTop stayed 0 over 2s of polling; direct call
-      // without RAF scrolls correctly). useEffect already runs post-commit,
-      // so the `feat-sheet__group--current` swap is live in the DOM when
-      // this runs — no frame defer needed.
-      //
-      // Phase 15-02 D-04 — the `[data-slot-section="general"]` lookup now
-      // scopes under `scrollerRef.current` (parent-owned ref attached to
-      // the .feat-board__main wrapper) instead of a global document-level
-      // query. Effect no-ops when the ref is unattached or not threaded;
-      // the call shape stays SYNCHRONOUS per project_raf_scroll_pitfall.md
-      // — do NOT reintroduce a frame-defer wrapper around scrollIntoView.
+    prevSequentialStepRef.current = undefined;
+  }, [activeLevel]);
+  useEffect(() => {
+    const prev = prevSequentialStepRef.current;
+    const next = boardView.sequentialStep;
+    if (prev !== undefined && prev !== next && next !== null) {
       const root = scrollerRef?.current ?? null;
-      if (root !== null) {
-        const nextSection =
-          root.querySelector<HTMLElement>('.feat-sheet__group--current') ??
-          root.querySelector<HTMLElement>('[data-slot-section="general"]');
-        if (nextSection !== null) {
-          const firstRow =
-            nextSection.querySelector<HTMLElement>('button.feat-picker__row') ??
-            nextSection;
-          firstRow.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
-        }
+      const nextSection =
+        root?.querySelector<HTMLElement>(`[data-slot-section="${next}"]`) ??
+        null;
+      if (nextSection !== null) {
+        const firstRow =
+          nextSection.querySelector<HTMLElement>('button.feat-picker__row') ??
+          nextSection;
+        firstRow.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
       }
     }
-    prevClassFeatIdRef.current = next;
-  }, [currentRecord?.classFeatId, scrollerRef]);
+    prevSequentialStepRef.current = next;
+  }, [boardView.sequentialStep, scrollerRef]);
+
+  const hasRaceBonusSlot = raceBonusSlotStatus !== null;
+  const currentRaceBonusFeatId = currentRecord?.bonusGeneralFeatIds[0] ?? null;
+
+  const toGeneralStoreSlotIndex = (logicalSlotIndex: number) => {
+    if (logicalSlotIndex === 0) {
+      return 0;
+    }
+
+    return hasRaceBonusSlot ? logicalSlotIndex + 1 : logicalSlotIndex;
+  };
+
+  const getNextOpenGeneralSlotIndex = () => {
+    for (
+      let slotIndex = 0;
+      slotIndex < boardView.activeSheet.generalSlotCount;
+      slotIndex += 1
+    ) {
+      if (boardView.activeSheet.selectedGeneralFeatIds[slotIndex] === undefined) {
+        return slotIndex;
+      }
+    }
+
+    return null;
+  };
+
+  const setNextOpenGeneralFeat = (featId: CanonicalId) => {
+    const logicalSlotIndex = getNextOpenGeneralSlotIndex();
+    if (logicalSlotIndex === null) {
+      return false;
+    }
+
+    setGeneralFeat(
+      activeLevel,
+      featId,
+      toGeneralStoreSlotIndex(logicalSlotIndex),
+    );
+    return true;
+  };
 
   const handleSelectClassFeat = (featId: string) => {
     onFocusFeat(featId);
@@ -464,10 +490,16 @@ export function FeatSheet({
     onFocusFeat(featId);
     if (!canonicalIdRegex.test(featId)) return;
 
-    const currentRaceBonusFeatId =
-      currentRecord?.bonusGeneralFeatIds[0] ?? null;
     if (currentRaceBonusFeatId === featId) {
       clearGeneralFeat(activeLevel, 1);
+      return;
+    }
+
+    if (
+      currentRaceBonusFeatId !== null &&
+      boardView.sequentialStep === 'general' &&
+      setNextOpenGeneralFeat(featId as CanonicalId)
+    ) {
       return;
     }
 
@@ -487,20 +519,19 @@ export function FeatSheet({
     // an index >= 0 means the id was previously validated when stored, so the
     // clear path needs no extra regex guard beyond the entry guard above.
     if (selectedGeneralIndex >= 0) {
-      clearGeneralFeat(activeLevel, selectedGeneralIndex);
+      clearGeneralFeat(
+        activeLevel,
+        toGeneralStoreSlotIndex(selectedGeneralIndex),
+      );
       return;
     }
 
-    const targetSlotIndex = boardView.activeSheet.selectedGeneralFeatIds.length;
-    setGeneralFeat(activeLevel, featId as CanonicalId, targetSlotIndex);
+    setNextOpenGeneralFeat(featId as CanonicalId);
   };
 
   const handleFocusFeat = (featId: string) => {
     onFocusFeat(featId);
   };
-
-  const resolveSlotStatus = (slot: FeatSlotKind) =>
-    boardView.slotStatuses.find((status) => status.slot === slot) ?? null;
 
   const showClassSection =
     boardView.activeSheet.hasClassBonusSlot &&
@@ -510,9 +541,6 @@ export function FeatSheet({
     boardView.activeSheet.hasGeneralSlot &&
     boardView.generalEntries.length > 0;
 
-  const classSlotStatus = resolveSlotStatus('class-bonus');
-  const raceBonusSlotStatus = resolveSlotStatus('race-bonus');
-  const generalSlotStatus = resolveSlotStatus('general');
   const showRaceBonusSection =
     raceBonusSlotStatus !== null && boardView.generalEntries.length > 0;
   const showSearch =

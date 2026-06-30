@@ -13,7 +13,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createElement } from 'react';
 
 import { FeatBoard } from '@planner/features/feats/feat-board';
@@ -155,6 +155,63 @@ describe('Phase 16-02 — Dote racial section (FEAT-06, D-04 + D-06)', () => {
     expect(levelOneFeats.bonusGeneralFeatIds[0]).toBe('feat:alertness');
     expect(levelOneFeats.generalFeatId).toBe('feat:ironwill');
     expect(screen.getByText(/Dotes del nivel 1:\s*3\/3/)).toBeInTheDocument();
+  });
+
+  it('after the race-bonus slot is filled, the next click in that visible list fills the general slot', () => {
+    setupL1HumanoGuerrero();
+    useFeatStore
+      .getState()
+      .setClassFeat(1 as ProgressionLevel, 'feat:carrera' as CanonicalId);
+    render(createElement(FeatBoard));
+
+    const raceRow = document.querySelector<HTMLElement>(
+      '[data-slot-section="race-bonus"] [data-feat-id="feat:alertness"]',
+    );
+    expect(raceRow).not.toBeNull();
+    fireEvent.click(raceRow!);
+
+    const nextVisibleRaceRow = document.querySelector<HTMLElement>(
+      '[data-slot-section="race-bonus"] [data-feat-id="feat:ironwill"]',
+    );
+    expect(nextVisibleRaceRow).not.toBeNull();
+    fireEvent.click(nextVisibleRaceRow!);
+
+    const levelOneFeats = useFeatStore.getState().levels[0]!;
+    expect(levelOneFeats.bonusGeneralFeatIds[0]).toBe('feat:alertness');
+    expect(levelOneFeats.generalFeatId).toBe('feat:ironwill');
+  });
+
+  it('auto-scrolls to the general section when the race-bonus slot completes', async () => {
+    setupL1HumanoGuerrero();
+    useFeatStore
+      .getState()
+      .setClassFeat(1 as ProgressionLevel, 'feat:carrera' as CanonicalId);
+
+    const scrolledElements: Element[] = [];
+    const originalScrollIntoView = window.HTMLElement.prototype.scrollIntoView;
+    window.HTMLElement.prototype.scrollIntoView = function scrollIntoView() {
+      scrolledElements.push(this);
+    };
+
+    try {
+      render(createElement(FeatBoard));
+
+      const raceRow = document.querySelector<HTMLElement>(
+        '[data-slot-section="race-bonus"] [data-feat-id="feat:alertness"]',
+      );
+      expect(raceRow).not.toBeNull();
+      fireEvent.click(raceRow!);
+
+      await waitFor(() => {
+        expect(
+          scrolledElements.some((element) =>
+            element.closest('[data-slot-section="general"]'),
+          ),
+        ).toBe(true);
+      });
+    } finally {
+      window.HTMLElement.prototype.scrollIntoView = originalScrollIntoView;
+    }
   });
 
   it('Humano L1 Guerrero with all three feats selected → counter 3/3, race-bonus chip in DOM', () => {

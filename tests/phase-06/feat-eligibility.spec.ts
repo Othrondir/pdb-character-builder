@@ -503,7 +503,7 @@ describe('phase 06 feat eligibility filtering', () => {
     ).toBe(false);
   });
 
-  it('treats Maestro de múltiples formas class-granted medium armor as owning light armor', () => {
+  it('keeps Maestro de múltiples formas class-granted medium armor isolated from light and heavy armor prerequisites', () => {
     const result = getEligibleFeats(
       createBuildState({
         characterLevel: 1,
@@ -518,7 +518,7 @@ describe('phase 06 feat eligibility filtering', () => {
 
     expect(
       result.generalFeats.some((f) => f.id === 'feat:competenciaarmaduraligera'),
-    ).toBe(false);
+    ).toBe(true);
     expect(
       result.generalFeats.some(
         (f) => f.id === 'feat:competenciaarmaduraintermedia',
@@ -526,7 +526,7 @@ describe('phase 06 feat eligibility filtering', () => {
     ).toBe(false);
     expect(
       result.generalFeats.some((f) => f.id === 'feat:competenciaarmadurapesada'),
-    ).toBe(true);
+    ).toBe(false);
   });
 
   it('excludes every class auto-granted feat from selectable pools through level 16', () => {

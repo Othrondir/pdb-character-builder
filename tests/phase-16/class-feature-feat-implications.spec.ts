@@ -65,7 +65,7 @@ describe('Phase 16 — class feature feats count for later prerequisites', () =>
     expect(featIds.has('feat:ambidex')).toBe(true);
   });
 
-  it('armor proficiency grants carry their prerequisite proficiencies', () => {
+  it('armor proficiency feats do not imply lower armor proficiency feats', () => {
     const mediumArmor = expandFeatIdsWithImplications([
       'feat:competenciaarmaduraintermedia',
     ]);
@@ -73,9 +73,11 @@ describe('Phase 16 — class feature feats count for later prerequisites', () =>
       'feat:competenciaarmadurapesada',
     ]);
 
-    expect(mediumArmor.has('feat:competenciaarmaduraligera')).toBe(true);
-    expect(heavyArmor.has('feat:competenciaarmaduraintermedia')).toBe(true);
-    expect(heavyArmor.has('feat:competenciaarmaduraligera')).toBe(true);
+    expect(mediumArmor.has('feat:competenciaarmaduraintermedia')).toBe(true);
+    expect(mediumArmor.has('feat:competenciaarmaduraligera')).toBe(false);
+    expect(heavyArmor.has('feat:competenciaarmadurapesada')).toBe(true);
+    expect(heavyArmor.has('feat:competenciaarmaduraintermedia')).toBe(false);
+    expect(heavyArmor.has('feat:competenciaarmaduraligera')).toBe(false);
   });
 
   it('Explorador combat style two-weapon variant unlocks later two-weapon feats', () => {
@@ -133,22 +135,20 @@ describe('Phase 16 — class feature feats count for later prerequisites', () =>
     expect(curseSong?.rowState).toBe('selectable');
   });
 
-  it('Maestro de múltiples formas counts class-granted medium armor before showing armor feats', () => {
-    for (let level = 1; level <= 6; level++) {
+  it('Maestro de múltiples formas keeps class-granted medium armor isolated from light and heavy armor prerequisites', () => {
+    for (let level = 1; level <= 5; level++) {
       useLevelProgressionStore
         .getState()
         .setLevelClassId(level as ProgressionLevel, 'class:sorcerer' as CanonicalId);
     }
-    for (let level = 7; level <= 9; level++) {
-      useLevelProgressionStore
-        .getState()
-        .setLevelClassId(
-          level as ProgressionLevel,
-          'class:maestro-formas' as CanonicalId,
-        );
-    }
+    useLevelProgressionStore
+      .getState()
+      .setLevelClassId(
+        6 as ProgressionLevel,
+        'class:maestro-formas' as CanonicalId,
+      );
 
-    activateLevel(9);
+    activateLevel(6);
     const board = snapshotBoardView();
     const lightArmor = findOption(
       board.generalEntries,
@@ -163,8 +163,9 @@ describe('Phase 16 — class feature feats count for later prerequisites', () =>
       'feat:competenciaarmadurapesada',
     );
 
-    expect(lightArmor).toBeNull();
+    expect(lightArmor?.rowState).toBe('selectable');
     expect(mediumArmor).toBeNull();
-    expect(heavyArmor?.rowState).toBe('selectable');
+    expect(heavyArmor?.rowState).toBe('blocked-prereq');
+    expect(heavyArmor?.blockedReason?.reasonLabel).toMatch(/armadura \(ligera\)/i);
   });
 });
