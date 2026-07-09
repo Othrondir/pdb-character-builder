@@ -177,7 +177,7 @@ describe('Phase 12.4-08 — feat-family fold + inline expander (SPEC R7)', () =>
       // (no trailing "(X)" — the folded family row).
       const candidates = Array.from(
         document.querySelectorAll<HTMLElement>(
-          'section[data-slot-section="general"] button[data-family-id="feat:skill-focus"]',
+          'section[data-slot-section="feats"] button[data-family-id="feat:skill-focus"]',
         ),
       );
       expect(candidates.length).toBe(1);
@@ -187,7 +187,7 @@ describe('Phase 12.4-08 — feat-family fold + inline expander (SPEC R7)', () =>
       setupL1HumanoGuerrero();
       render(createElement(FeatBoard));
       const familyRow = document.querySelector<HTMLElement>(
-        'section[data-slot-section="general"] button[data-family-id="feat:skill-focus"]',
+        'section[data-slot-section="feats"] button[data-family-id="feat:skill-focus"]',
       );
       expect(familyRow).not.toBeNull();
       // UAT-2026-04-24 E9 — pill copy moved from "{N} objetivos" to
@@ -200,7 +200,7 @@ describe('Phase 12.4-08 — feat-family fold + inline expander (SPEC R7)', () =>
       setupL1HumanoGuerrero();
       render(createElement(FeatBoard));
       const familyRow = document.querySelector<HTMLElement>(
-        'section[data-slot-section="general"] button[data-family-id="feat:skill-focus"]',
+        'section[data-slot-section="feats"] button[data-family-id="feat:skill-focus"]',
       );
       expect(familyRow).not.toBeNull();
       fireEvent.click(familyRow!);
@@ -219,7 +219,7 @@ describe('Phase 12.4-08 — feat-family fold + inline expander (SPEC R7)', () =>
       render(createElement(FeatBoard));
       fireEvent.click(
         document.querySelector<HTMLElement>(
-          'section[data-slot-section="general"] button[data-family-id="feat:skill-focus"]',
+          'section[data-slot-section="feats"] button[data-family-id="feat:skill-focus"]',
         )!,
       );
       const radios = document.querySelectorAll<HTMLInputElement>(
@@ -233,7 +233,7 @@ describe('Phase 12.4-08 — feat-family fold + inline expander (SPEC R7)', () =>
       render(createElement(FeatBoard));
 
       const skillFocusFamilyRow = document.querySelector<HTMLButtonElement>(
-        'section[data-slot-section="general"] button[data-family-id="feat:skill-focus"]',
+        'section[data-slot-section="feats"] button[data-family-id="feat:skill-focus"]',
       );
       expect(skillFocusFamilyRow).not.toBeNull();
       fireEvent.click(skillFocusFamilyRow!);
@@ -250,7 +250,7 @@ describe('Phase 12.4-08 — feat-family fold + inline expander (SPEC R7)', () =>
       render(createElement(FeatBoard));
       fireEvent.click(
         document.querySelector<HTMLElement>(
-          'section[data-slot-section="general"] button[data-family-id="feat:skill-focus"]',
+          'section[data-slot-section="feats"] button[data-family-id="feat:skill-focus"]',
         )!,
       );
       const firstRadio = Array.from(
@@ -282,7 +282,7 @@ describe('Phase 12.4-08 — feat-family fold + inline expander (SPEC R7)', () =>
       render(createElement(FeatBoard));
       fireEvent.click(
         document.querySelector<HTMLElement>(
-          'section[data-slot-section="general"] button[data-family-id="feat:skill-focus"]',
+          'section[data-slot-section="feats"] button[data-family-id="feat:skill-focus"]',
         )!,
       );
       const fieldsetOpen = document.querySelector('fieldset.feat-family-expander');
@@ -300,7 +300,7 @@ describe('Phase 12.4-08 — feat-family fold + inline expander (SPEC R7)', () =>
       render(createElement(FeatBoard));
 
       const spellFocusFamilyRow = document.querySelector<HTMLButtonElement>(
-        'section[data-slot-section="general"] button[data-family-id="feat:spell-focus"]',
+        'section[data-slot-section="feats"] button[data-family-id="feat:spell-focus"]',
       );
 
       expect(spellFocusFamilyRow).not.toBeNull();

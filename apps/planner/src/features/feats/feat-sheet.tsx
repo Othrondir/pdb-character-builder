@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useState } from 'react';
 import { shellCopyEs } from '@planner/lib/copy/es';
 import {
   canonicalIdRegex,
@@ -101,17 +101,11 @@ interface FeatSheetProps {
   boardView: FeatBoardView;
   focusedFeatId: string | null;
   onFocusFeat: (featId: string | null) => void;
-  // Phase 15-02 D-04 — parent (FeatBoard) owns this ref; the auto-scroll
-  // effect scopes its [data-slot-section] lookup under it instead of doing
-  // a global document-level query. Optional so existing harnesses that
-  // don't thread the ref keep mounting; effect no-ops when ref is null.
-  scrollerRef?: RefObject<HTMLDivElement | null>;
 }
 
 /**
  * Phase 12.4-07 (SPEC R5 / D-03) — scoped `.feat-picker__row` rendering.
- * Preserves the two-section idiom (class-bonus + general) but replaces the
- * `OptionList` button with a state-aware custom button carrying:
+ * Renders a state-aware custom button carrying:
  *   - `data-feat-id` (for RTL + DOM queries)
  *   - `aria-disabled` driven by `option.rowState !== 'selectable'`
  *   - `.feat-picker__row--blocked` + inline italic reason + pill badge on
@@ -128,7 +122,7 @@ function FeatPickerRow({
 }: {
   option: FeatOptionView;
   focused: boolean;
-  onSelect: (featId: string) => void;
+  onSelect: (option: FeatOptionView) => void;
   onFocus: (featId: string) => void;
   onRemove: (featId: string) => void;
 }) {
@@ -147,7 +141,7 @@ function FeatPickerRow({
     // T-12.4-07-01: blocked rows have aria-disabled="true" AND we no-op
     // in the click handler — double guard in case the click lands somehow.
     if (!blocked) {
-      onSelect(option.featId);
+      onSelect(option);
     }
   };
 
@@ -184,36 +178,6 @@ function FeatPickerRow({
         </button>
       ) : null}
     </div>
-  );
-}
-
-function FeatPickerList({
-  options,
-  focusedFeatId,
-  onSelect,
-  onFocus,
-  onRemove,
-}: {
-  options: FeatOptionView[];
-  focusedFeatId: string | null;
-  onSelect: (featId: string) => void;
-  onFocus: (featId: string) => void;
-  onRemove: (featId: string) => void;
-}) {
-  return (
-    <ul className="feat-picker__list" role="listbox">
-      {options.map((option) => (
-        <li className="feat-picker__item" key={option.featId}>
-          <FeatPickerRow
-            focused={option.featId === focusedFeatId}
-            onFocus={onFocus}
-            onRemove={onRemove}
-            onSelect={onSelect}
-            option={option}
-          />
-        </li>
-      ))}
-    </ul>
   );
 }
 
@@ -304,7 +268,6 @@ function FeatEntryList({
   focusedFeatId,
   expandedFamilyId,
   onToggleFamily,
-  onSelectTarget,
   onSelect,
   onFocus,
   onRemove,
@@ -313,8 +276,7 @@ function FeatEntryList({
   focusedFeatId: string | null;
   expandedFamilyId: string | null;
   onToggleFamily: (groupKey: string) => void;
-  onSelectTarget: (featId: string) => void;
-  onSelect: (featId: string) => void;
+  onSelect: (option: FeatOptionView) => void;
   onFocus: (featId: string) => void;
   onRemove: (featId: string) => void;
 }) {
@@ -352,7 +314,7 @@ function FeatEntryList({
             {expanded ? (
               <FeatFamilyExpander
                 family={family}
-                onSelectTarget={onSelectTarget}
+                onSelectTarget={onSelect}
                 onClose={() => onToggleFamily(family.groupKey)}
               />
             ) : null}
@@ -367,7 +329,6 @@ export function FeatSheet({
   boardView,
   focusedFeatId,
   onFocusFeat,
-  scrollerRef,
 }: FeatSheetProps) {
   // Phase 12.4-08 — which folded family row is currently expanded. Only one
   // expander open at a time; clicking an already-open family closes it.
@@ -401,34 +362,6 @@ export function FeatSheet({
 
   const classSlotStatus = resolveSlotStatus('class-bonus');
   const raceBonusSlotStatus = resolveSlotStatus('race-bonus');
-  const generalSlotStatus = resolveSlotStatus('general');
-
-  // Phase 12.8-03 + quick 260630-a1d — auto-scroll to whichever slot becomes
-  // current after a pick. This generalizes the old class→general special case
-  // so class→race and race→general behave the same way.
-  const prevSequentialStepRef = useRef<FeatSlotKind | null | undefined>(
-    undefined,
-  );
-  useEffect(() => {
-    prevSequentialStepRef.current = undefined;
-  }, [activeLevel]);
-  useEffect(() => {
-    const prev = prevSequentialStepRef.current;
-    const next = boardView.sequentialStep;
-    if (prev !== undefined && prev !== next && next !== null) {
-      const root = scrollerRef?.current ?? null;
-      const nextSection =
-        root?.querySelector<HTMLElement>(`[data-slot-section="${next}"]`) ??
-        null;
-      if (nextSection !== null) {
-        const firstRow =
-          nextSection.querySelector<HTMLElement>('button.feat-picker__row') ??
-          nextSection;
-        firstRow.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
-      }
-    }
-    prevSequentialStepRef.current = next;
-  }, [boardView.sequentialStep, scrollerRef]);
 
   const hasRaceBonusSlot = raceBonusSlotStatus !== null;
   const currentRaceBonusFeatId = currentRecord?.bonusGeneralFeatIds[0] ?? null;
@@ -469,100 +402,88 @@ export function FeatSheet({
     return true;
   };
 
-  const handleSelectClassFeat = (featId: string) => {
-    onFocusFeat(featId);
-    // Phase 15-02 D-07 — deselect-by-equality is unguarded by canonicalIdRegex
-    // on purpose: the equality predicate already implies the id was previously
-    // validated when stored. Guarding here would be redundant and could trap a
-    // user who needs to clear a slot whose stored id failed a tightened
-    // future regex.
+  const getSelectedGeneralIndex = (featId: CanonicalId) =>
+    boardView.activeSheet.selectedGeneralFeatIds.indexOf(featId);
+
+  const clearFeatFromActiveLevel = (featId: string) => {
     if (currentRecord?.classFeatId === featId) {
       clearClassFeat(activeLevel);
       return;
     }
-    // Phase 15-02 D-07 (Phase 06 WR-02 fix) — silent fail-closed before the
-    // unsafe CanonicalId cast hits the dispatch below.
-    if (!canonicalIdRegex.test(featId)) return;
-    setClassFeat(activeLevel, featId as CanonicalId);
-  };
-
-  const handleSelectRaceBonusFeat = (featId: string) => {
-    onFocusFeat(featId);
-    if (!canonicalIdRegex.test(featId)) return;
 
     if (currentRaceBonusFeatId === featId) {
       clearGeneralFeat(activeLevel, 1);
       return;
     }
 
-    if (
-      currentRaceBonusFeatId !== null &&
-      boardView.sequentialStep === 'general' &&
-      setNextOpenGeneralFeat(featId as CanonicalId)
-    ) {
-      return;
-    }
-
-    setGeneralFeat(activeLevel, featId as CanonicalId, 1);
-  };
-
-  const handleSelectGeneralFeat = (featId: string) => {
-    onFocusFeat(featId);
-    // Phase 15-02 D-07 (Phase 06 WR-02 fix) — silent fail-closed before any
-    // dispatch. Placed at handler entry so the cast sites below sit behind a
-    // verified runtime regex check.
     if (!canonicalIdRegex.test(featId)) return;
-    const selectedGeneralIndex =
-      boardView.activeSheet.selectedGeneralFeatIds.indexOf(featId as CanonicalId);
-
-    // deselect-by-index follows the same asymmetry as the class-feat handler:
-    // an index >= 0 means the id was previously validated when stored, so the
-    // clear path needs no extra regex guard beyond the entry guard above.
+    const selectedGeneralIndex = getSelectedGeneralIndex(featId as CanonicalId);
     if (selectedGeneralIndex >= 0) {
       clearGeneralFeat(
         activeLevel,
         toGeneralStoreSlotIndex(selectedGeneralIndex),
       );
+    }
+  };
+
+  const isSlotOpen = (slot: FeatSlotKind) => {
+    if (slot === 'class-bonus') {
+      return classSlotStatus !== null && currentRecord?.classFeatId == null;
+    }
+    if (slot === 'race-bonus') {
+      return raceBonusSlotStatus !== null && currentRaceBonusFeatId == null;
+    }
+    return getNextOpenGeneralSlotIndex() !== null;
+  };
+
+  const chooseNextCompatibleSlot = (option: FeatOptionView): FeatSlotKind | null =>
+    (['class-bonus', 'race-bonus', 'general'] as const).find(
+      (slot) => option.slotKinds.includes(slot) && isSlotOpen(slot),
+    ) ?? null;
+
+  const handleSelectFeat = (option: FeatOptionView) => {
+    const featId = option.featId;
+    onFocusFeat(featId);
+
+    // Existing active-level choices use toggle semantics. The explicit
+    // "Quitar" button calls the same clear path, so mouse users have both a
+    // visible action and the fast second-click release.
+    if (
+      currentRecord?.classFeatId === featId ||
+      currentRaceBonusFeatId === featId ||
+      (canonicalIdRegex.test(featId) &&
+        getSelectedGeneralIndex(featId as CanonicalId) >= 0)
+    ) {
+      clearFeatFromActiveLevel(featId);
       return;
     }
 
-    setNextOpenGeneralFeat(featId as CanonicalId);
+    if (!canonicalIdRegex.test(featId)) return;
+
+    const nextSlot = chooseNextCompatibleSlot(option);
+    if (nextSlot === 'class-bonus') {
+      setClassFeat(activeLevel, featId as CanonicalId);
+      return;
+    }
+    if (nextSlot === 'race-bonus') {
+      setGeneralFeat(activeLevel, featId as CanonicalId, 1);
+      return;
+    }
+    if (nextSlot === 'general') {
+      setNextOpenGeneralFeat(featId as CanonicalId);
+    }
   };
 
   const handleFocusFeat = (featId: string) => {
     onFocusFeat(featId);
   };
 
-  const showClassSection =
-    boardView.activeSheet.hasClassBonusSlot &&
-    boardView.classBonusEntries.length > 0;
-
-  const showGeneralSection =
-    boardView.activeSheet.hasGeneralSlot &&
-    boardView.generalEntries.length > 0;
-
-  const showRaceBonusSection =
-    raceBonusSlotStatus !== null && boardView.generalEntries.length > 0;
-  const showSearch =
-    showClassSection || showRaceBonusSection || showGeneralSection;
-  const generalSelectionCount = boardView.activeSheet.selectedGeneralFeatIds.length;
-  const generalSectionNote =
-    boardView.activeSheet.generalSlotCount > 1
-      ? shellCopyEs.feats.generalSlotSummaryTemplate
-          .replace('{chosen}', String(generalSelectionCount))
-          .replace('{slots}', String(boardView.activeSheet.generalSlotCount))
-      : generalSlotStatus?.valueLabel ?? null;
+  const showFeatSection =
+    boardView.counters.slots > 0 && boardView.featEntries.length > 0;
+  const showSearch = showFeatSection;
   const normalizedQuery = normalizeFeatSearch(searchValue);
-  const filteredClassBonusEntries = filterFeatEntries(
-    boardView.classBonusEntries,
-    normalizedQuery,
-  );
-  const filteredGeneralEntries = filterFeatEntries(
-    boardView.generalEntries,
-    normalizedQuery,
-  );
-  const filteredRaceBonusEntries = filterFeatEntries(
-    boardView.generalEntries,
+  const filteredFeatEntries = filterFeatEntries(
+    boardView.featEntries,
     normalizedQuery,
   );
 
@@ -573,7 +494,7 @@ export function FeatSheet({
 
   const renderSplitEntries = (
     entries: FeatListEntry[],
-    onSelect: (featId: string) => void,
+    onSelect: (option: FeatOptionView) => void,
   ) => {
     const available = entries.filter(isEntrySelectable);
     const unavailable = entries.filter((e) => !isEntrySelectable(e));
@@ -592,9 +513,8 @@ export function FeatSheet({
               expandedFamilyId={expandedFamilyId}
               focusedFeatId={focusedFeatId}
               onFocus={handleFocusFeat}
-              onRemove={onSelect}
+              onRemove={clearFeatFromActiveLevel}
               onSelect={onSelect}
-              onSelectTarget={onSelect}
               onToggleFamily={handleToggleFamily}
             />
           </div>
@@ -609,9 +529,8 @@ export function FeatSheet({
               expandedFamilyId={expandedFamilyId}
               focusedFeatId={focusedFeatId}
               onFocus={handleFocusFeat}
-              onRemove={onSelect}
+              onRemove={clearFeatFromActiveLevel}
               onSelect={onSelect}
-              onSelectTarget={onSelect}
               onToggleFamily={handleToggleFamily}
             />
           </div>
@@ -644,81 +563,26 @@ export function FeatSheet({
           ) : null}
         </div>
       ) : null}
-      {showClassSection ? (
+      {showFeatSection ? (
         <section
           className={`feat-sheet__group${
-            classSlotStatus?.state === 'current'
+            boardView.sequentialStep !== null
               ? ' feat-sheet__group--current'
               : ''
           }`}
-          data-slot-section="class-bonus"
+          data-slot-section="feats"
         >
           <div className="feat-board__section-header">
             <h3 className="feat-board__section-heading">
-              {shellCopyEs.feats.sectionClassFeats}
+              {shellCopyEs.feats.sectionAllFeats}
             </h3>
-            {classSlotStatus ? (
+            {boardView.sequentialStep !== null ? (
               <span className="feat-board__section-pill">
-                {classSlotStatus.stateLabel}
+                {shellCopyEs.feats.slotStatusCurrent}
               </span>
             ) : null}
           </div>
-          {classSlotStatus ? (
-            <p className="feat-board__section-note">
-              {classSlotStatus.valueLabel}
-            </p>
-          ) : null}
-          {renderSplitEntries(filteredClassBonusEntries, handleSelectClassFeat)}
-        </section>
-      ) : null}
-      {showRaceBonusSection ? (
-        <section
-          className={`feat-sheet__group${
-            raceBonusSlotStatus?.state === 'current'
-              ? ' feat-sheet__group--current'
-              : ''
-          }`}
-          data-slot-section="race-bonus"
-        >
-          <div className="feat-board__section-header">
-            <h3 className="feat-board__section-heading">
-              {raceBonusSlotStatus.label}
-            </h3>
-            <span className="feat-board__section-pill">
-              {raceBonusSlotStatus.stateLabel}
-            </span>
-          </div>
-          <p className="feat-board__section-note">
-            {raceBonusSlotStatus.valueLabel}
-          </p>
-          {renderSplitEntries(filteredRaceBonusEntries, handleSelectRaceBonusFeat)}
-        </section>
-      ) : null}
-      {showGeneralSection ? (
-        <section
-          className={`feat-sheet__group${
-            generalSlotStatus?.state === 'current'
-              ? ' feat-sheet__group--current'
-              : ''
-          }`}
-          data-slot-section="general"
-        >
-          <div className="feat-board__section-header">
-            <h3 className="feat-board__section-heading">
-              {shellCopyEs.feats.sectionGeneralFeats}
-            </h3>
-            {generalSlotStatus ? (
-              <span className="feat-board__section-pill">
-                {generalSlotStatus.stateLabel}
-              </span>
-            ) : null}
-          </div>
-          {generalSlotStatus ? (
-            <p className="feat-board__section-note">
-              {generalSectionNote}
-            </p>
-          ) : null}
-          {renderSplitEntries(filteredGeneralEntries, handleSelectGeneralFeat)}
+          {renderSplitEntries(filteredFeatEntries, handleSelectFeat)}
         </section>
       ) : null}
     </aside>

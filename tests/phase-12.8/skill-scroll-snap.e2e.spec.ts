@@ -71,17 +71,14 @@ test.describe('F1 — Habilidades scroll reset on entry', () => {
       await plusBtns.first().click();
     }
     // Fill the 2 L1 dote slots (class-bonus + general) — Elfo Guerrero L1
-    // budget.featSlots.total === 2. Switch to Dotes sub-step, then click
-    // section-scoped rows so the second click lands in the general slot
-    // (F3 regression: un-scoped second click overwrites the class pick).
+    // budget.featSlots.total === 2. The unified Dotes list assigns each
+    // click to the next compatible open slot.
     await page.locator('[data-substep="feats"]').click();
     await page
-      .locator('[data-slot-section="class-bonus"] .feat-picker__row:not([aria-disabled="true"]):not(.feat-picker__row--family)')
-      .first()
+      .locator('[data-slot-section="feats"] [data-feat-id="feat:carrera"]')
       .click();
     await page
-      .locator('[data-slot-section="general"] .feat-picker__row:not([aria-disabled="true"]):not(.feat-picker__row--family)')
-      .first()
+      .locator('[data-slot-section="feats"] [data-feat-id="feat:alertness"]')
       .click();
     // Advance to L2 via the hoisted action bar (Phase 12.7-01 contract:
     // [data-testid="advance-to-level-2"]).

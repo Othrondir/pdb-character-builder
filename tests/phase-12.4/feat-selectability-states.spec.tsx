@@ -27,7 +27,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createElement } from 'react';
 
 import { FeatBoard } from '@planner/features/feats/feat-board';
@@ -249,17 +249,17 @@ describe('Phase 12.4-07 — Dotes selectability states (SPEC R5)', () => {
       expect(screen.getByText(/Dotes del nivel 1:\s*1\/2/)).toBeInTheDocument();
     });
 
-    it('A4: L1 Guerrero empty keeps both slot sections visible and exposes a slot-status strip', () => {
+    it('A4: L1 Guerrero empty keeps one feat section visible and exposes a slot-status strip', () => {
       setupL1Guerrero();
       render(createElement(FeatBoard));
 
       expect(document.querySelector('.feat-board__main')).not.toBeNull();
       expect(
-        document.querySelector('[data-slot-section="class-bonus"]'),
+        document.querySelector('[data-slot-section="feats"]'),
       ).not.toBeNull();
       expect(
-        document.querySelector('[data-slot-section="general"]'),
-      ).not.toBeNull();
+        document.querySelectorAll('[data-slot-section]'),
+      ).toHaveLength(1);
 
       const classCard = document.querySelector<HTMLElement>(
         '[data-slot-card="class-bonus-0"]',
@@ -307,11 +307,11 @@ describe('Phase 12.4-07 — Dotes selectability states (SPEC R5)', () => {
 
       render(createElement(FeatBoard));
 
-      const generalSection = document.querySelector<HTMLElement>(
-        '[data-slot-section="general"]',
+      const featSection = document.querySelector<HTMLElement>(
+        '[data-slot-section="feats"]',
       );
-      expect(generalSection).not.toBeNull();
-      const cleaveRow = generalSection!.querySelector<HTMLElement>(
+      expect(featSection).not.toBeNull();
+      const cleaveRow = featSection!.querySelector<HTMLElement>(
         '[data-feat-id="feat:cleave"]',
       );
       expect(cleaveRow).not.toBeNull();
@@ -324,11 +324,11 @@ describe('Phase 12.4-07 — Dotes selectability states (SPEC R5)', () => {
 
       render(createElement(FeatBoard));
 
-      const generalSection = document.querySelector<HTMLElement>(
-        '[data-slot-section="general"]',
+      const featSection = document.querySelector<HTMLElement>(
+        '[data-slot-section="feats"]',
       );
-      expect(generalSection).not.toBeNull();
-      const twoWeaponRow = generalSection!.querySelector<HTMLElement>(
+      expect(featSection).not.toBeNull();
+      const twoWeaponRow = featSection!.querySelector<HTMLElement>(
         '[data-feat-id="feat:twoweap"]',
       );
       expect(twoWeaponRow).not.toBeNull();
@@ -340,11 +340,11 @@ describe('Phase 12.4-07 — Dotes selectability states (SPEC R5)', () => {
       setupL4GuerreroWithLongswordFocus();
       render(createElement(FeatBoard));
 
-      const classSection = document.querySelector<HTMLElement>(
-        '[data-slot-section="class-bonus"]',
+      const featSection = document.querySelector<HTMLElement>(
+        '[data-slot-section="feats"]',
       );
-      expect(classSection).not.toBeNull();
-      const weaponSpecFamily = classSection!.querySelector<HTMLElement>(
+      expect(featSection).not.toBeNull();
+      const weaponSpecFamily = featSection!.querySelector<HTMLElement>(
         'button[data-family-id="feat:weapon-specialization"]',
       );
       expect(weaponSpecFamily).not.toBeNull();
@@ -361,8 +361,8 @@ describe('Phase 12.4-07 — Dotes selectability states (SPEC R5)', () => {
       setupL1Guerrero();
       render(createElement(FeatBoard));
       // feat:carrera is in Guerrero's class-bonus pool (list=1, no prereqs).
-      // At L1 Guerrero sequentialStep='class-bonus' so the class-bonus section
-      // renders — feat:carrera must show up as selectable.
+      // At L1 Guerrero sequentialStep='class-bonus' so the unified feat list
+      // renders feat:carrera as a selectable class-compatible row.
       const row = document.querySelector<HTMLElement>(
         '[data-feat-id="feat:carrera"]',
       );
@@ -535,6 +535,23 @@ describe('Phase 12.4-07 — Dotes selectability states (SPEC R5)', () => {
       );
       expect(row).not.toBeNull();
       expect(row!.getAttribute('aria-disabled')).toBe('false');
+    });
+
+    it('B12: direct illegal active-level selections are removed automatically', async () => {
+      setupL1Guerrero();
+      useFeatStore
+        .getState()
+        .setGeneralFeat(
+          1 as ProgressionLevel,
+          'feat:ataquepoderoso' as CanonicalId,
+        );
+
+      render(createElement(FeatBoard));
+
+      await waitFor(() => {
+        const levelOneFeats = useFeatStore.getState().levels[0]!;
+        expect(levelOneFeats.generalFeatId).toBeNull();
+      });
     });
   });
 

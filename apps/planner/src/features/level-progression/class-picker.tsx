@@ -41,7 +41,10 @@ import {
   buildPrestigeGateBuildState,
   type PrestigeGateBuildState,
 } from './prestige-gate-build';
-import { getPrestigeDecodedPrereqs } from './prestige-prereq-data';
+import {
+  getPrestigeDecodedPrereqs,
+  MARTIAL_WEAPON_PROFICIENCIES,
+} from './prestige-prereq-data';
 import type { ProgressionLevel } from './progression-fixture';
 import { useLevelProgressionStore } from './store';
 
@@ -51,6 +54,9 @@ const STATUS_LABELS = {
   legal: shellCopyEs.progression.statuses.legal,
   pending: shellCopyEs.progression.statuses.pending,
 } as const;
+
+const CABALLERO_ARCANO_CLASS_ID = 'class:caballero-arcano';
+const TANARUKK_RACE_ID = 'race:tanarukk';
 
 type PrestigeRequirementStatus = 'met' | 'pending' | 'unmet';
 
@@ -296,6 +302,25 @@ function buildPrestigeRequirementViews(
   return requirements;
 }
 
+function buildEffectiveGateStateForClass(
+  classRow: ClassPrereqInput,
+  gateBuildState: PrestigeGateBuildState,
+): PrestigeGateBuildState {
+  if (
+    classRow.id !== CABALLERO_ARCANO_CLASS_ID ||
+    gateBuildState.raceId !== TANARUKK_RACE_ID
+  ) {
+    return gateBuildState;
+  }
+
+  const featIds = new Set(gateBuildState.featIds);
+  for (const proficiency of MARTIAL_WEAPON_PROFICIENCIES) {
+    featIds.add(proficiency.featId);
+  }
+
+  return { ...gateBuildState, featIds };
+}
+
 interface ClassPickerProps {
   level?: ProgressionLevel;
   onSelectComplete?: () => void;
@@ -394,17 +419,21 @@ function ClassPickerRow({
   // { reachable: true }. enriched reflects whether planner-local overrides
   // supplied decodedPrereqs.
   const classRow = toClassPrereqInput(option);
+  const effectiveGateBuildState = buildEffectiveGateStateForClass(
+    classRow,
+    gateBuildState,
+  );
   const gateResult: PrestigeGateResult = reachableAtLevelN({
     classRow,
     level,
-    abilityScores: gateBuildState.abilityScores,
-    bab: gateBuildState.bab,
-    raceId: gateBuildState.raceId,
-    skillRanks: gateBuildState.skillRanks,
-    featIds: gateBuildState.featIds,
-    classLevels: gateBuildState.classLevels,
-    highestArcaneSpellLevel: gateBuildState.highestArcaneSpellLevel,
-    highestSpellLevel: gateBuildState.highestSpellLevel,
+    abilityScores: effectiveGateBuildState.abilityScores,
+    bab: effectiveGateBuildState.bab,
+    raceId: effectiveGateBuildState.raceId,
+    skillRanks: effectiveGateBuildState.skillRanks,
+    featIds: effectiveGateBuildState.featIds,
+    classLevels: effectiveGateBuildState.classLevels,
+    highestArcaneSpellLevel: effectiveGateBuildState.highestArcaneSpellLevel,
+    highestSpellLevel: effectiveGateBuildState.highestSpellLevel,
     enriched: classRow.decodedPrereqs !== undefined,
   });
 
@@ -416,7 +445,7 @@ function ClassPickerRow({
 
   const disabled = validationBlocked || !gateResult.reachable;
   const prestigeRequirements = isPrestige
-    ? buildPrestigeRequirementViews(classRow, gateBuildState)
+    ? buildPrestigeRequirementViews(classRow, effectiveGateBuildState)
     : [];
 
   const rowClass = [

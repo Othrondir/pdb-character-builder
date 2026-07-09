@@ -137,6 +137,8 @@ export interface FeatOptionView {
   blockedReason: FeatBlockedReason | null;
   /** Phase 12.4-07 (D-04) — true when this feat is already chosen at the active level. */
   isChosenAtLevel: boolean;
+  /** Internal slots this row can legally fill at the active level. */
+  slotKinds: FeatSlotKind[];
 }
 
 export interface FeatBoardCounters {
@@ -263,6 +265,13 @@ export interface FeatBoardView {
    * non-family rows, alphabetically).
    */
   generalEntries: FeatListEntry[];
+  /**
+   * Unified picker entries. This is the user-facing list: a union of class,
+   * race-bonus, and general candidates, grouped into families once.
+   */
+  featEntries: FeatListEntry[];
+  /** Directly illegal active-level selections that should be auto-removed. */
+  invalidActiveFeatIds: string[];
 }
 
 export interface FeatSheetTabRowView {
@@ -674,9 +683,17 @@ function resolveFeatRowState(params: {
   activeLevel: ProgressionLevel;
   isChosenAtLevel: boolean;
   budget: PerLevelBudget;
+  hasOpenCompatibleSlot: boolean;
 }): { rowState: FeatRowState; blockedReason: FeatBlockedReason | null } {
-  const { feat, buildState, featState, activeLevel, isChosenAtLevel, budget } =
-    params;
+  const {
+    feat,
+    buildState,
+    featState,
+    activeLevel,
+    isChosenAtLevel,
+    budget,
+    hasOpenCompatibleSlot,
+  } = params;
 
   // 1) already-taken at a DIFFERENT level (never block the user's own pick
   //    at the active level — that row stays selectable so they can toggle).
@@ -725,8 +742,9 @@ function resolveFeatRowState(params: {
   //    the user's current pick (i.e. they can still toggle their own choice
   //    off; toggling others is blocked).
   if (
-    budget.featSlots.total > 0 &&
-    budget.featSlots.chosen >= budget.featSlots.total &&
+    ((budget.featSlots.total > 0 &&
+      budget.featSlots.chosen >= budget.featSlots.total) ||
+      !hasOpenCompatibleSlot) &&
     !isChosenAtLevel
   ) {
     return {
@@ -1149,6 +1167,8 @@ export function selectFeatBoardView(
       slotStatuses: [],
       classBonusEntries: [],
       generalEntries: [],
+      featEntries: [],
+      invalidActiveFeatIds: [],
     };
   }
   const classLevelInClass = getClassLevelInClass(
@@ -1270,12 +1290,20 @@ export function selectFeatBoardView(
   });
   const activeRevalidated =
     revalidated.find((r) => r.level === activeLevel) ?? null;
+  const invalidActiveFeatIds = [
+    ...new Set(
+      (activeRevalidated?.issues ?? [])
+        .filter((issue) => issue.status === 'illegal')
+        .flatMap((issue) => issue.affectedIds),
+    ),
+  ];
 
   // Phase 12.4-07 (SPEC R5 / D-03) — map the full feat catalog into option
   // views preserving ALL rows (visibility lock: blocked rows remain in the
   // DOM). Epic + sentinel rows stay filtered (belt-and-braces for 12.4-01).
   const classBonusOptions: FeatOptionView[] = [];
   const generalOptions: FeatOptionView[] = [];
+  const featOptions: FeatOptionView[] = [];
 
   for (const feat of compiledFeatCatalog.feats) {
     if (isManualFeatSelectionBlocked(feat.id)) continue;
@@ -1298,6 +1326,28 @@ export function selectFeatBoardView(
       );
     if (!inClassBonusPool && !inGeneralPool) continue;
 
+    const slotKinds: FeatSlotKind[] = [];
+    if (inClassBonusPool && featSlots.classBonusFeatSlot) {
+      slotKinds.push('class-bonus');
+    }
+    if (inGeneralPool && featSlots.raceBonusFeatSlot) {
+      slotKinds.push('race-bonus');
+    }
+    if (inGeneralPool && generalSlotCount > 0) {
+      slotKinds.push('general');
+    }
+    if (slotKinds.length === 0) {
+      continue;
+    }
+    const hasOpenCompatibleSlot = slotKinds.some((slot) => {
+      if (slot === 'class-bonus') {
+        return selectedClassFeatId === null;
+      }
+      if (slot === 'race-bonus') {
+        return raceBonusFeatId === null;
+      }
+      return generalSlotCount > selectedGeneralFeatIds.length;
+    });
     const isChosenAtLevel =
       selectedClassFeatId === featId ||
       raceBonusFeatId === featId ||
@@ -1309,6 +1359,7 @@ export function selectFeatBoardView(
       activeLevel,
       isChosenAtLevel,
       budget,
+      hasOpenCompatibleSlot,
     });
     const optionView: FeatOptionView = {
       category: feat.category,
@@ -1323,10 +1374,12 @@ export function selectFeatBoardView(
       rowState,
       blockedReason,
       isChosenAtLevel,
+      slotKinds,
     };
 
     if (inClassBonusPool) classBonusOptions.push(optionView);
     if (inGeneralPool) generalOptions.push(optionView);
+    featOptions.push(optionView);
   }
 
   const activeSheet: ActiveFeatSheetView = {
@@ -1420,6 +1473,7 @@ export function selectFeatBoardView(
   // entries instead of flat FeatOptionView arrays. See FeatSheet consumer.
   const classBonusEntries = groupIntoFamilyEntries(classBonusOptions);
   const generalEntries = groupIntoFamilyEntries(generalOptions);
+  const featEntries = groupIntoFamilyEntries(featOptions);
 
   return {
     activeSheet,
@@ -1444,6 +1498,8 @@ export function selectFeatBoardView(
     }),
     classBonusEntries,
     generalEntries,
+    featEntries,
+    invalidActiveFeatIds,
   };
 }
 

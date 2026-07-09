@@ -37,7 +37,7 @@ describe('Phase 12.8-02 — prestige overrides regression snapshot (L2 Elfo Guer
       expect(kinds).toContain('arcane-spell-level');
     });
 
-    it('class:caballero-arcano emits arcane-spell-level blocker (was FAIL-OPEN at UAT-2026-04-23)', () => {
+    it('class:caballero-arcano emits Mago/Artífice class-level + martial feat blockers (was FAIL-OPEN at UAT-2026-04-23)', () => {
       const input = {
         classRow: {
           id: 'class:caballero-arcano',
@@ -49,7 +49,8 @@ describe('Phase 12.8-02 — prestige overrides regression snapshot (L2 Elfo Guer
       const result = reachableAtLevelN(input);
       expect(result.reachable).toBe(false);
       const kinds = result.blockers.map((b) => b.kind);
-      expect(kinds).toContain('arcane-spell-level');
+      expect(kinds).toContain('any-class-level');
+      expect(kinds).toContain('feat');
     });
 
     it('class:shadowdancer surfaces BAB + skill-rank + feat blockers (was BAB-only at UAT-2026-04-23)', () => {

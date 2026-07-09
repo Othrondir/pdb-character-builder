@@ -343,6 +343,7 @@ export const shellCopyEs = {
     searchClearLabel: 'Limpiar búsqueda',
     sectionClassFeats: 'Dotes de clase',
     sectionGeneralFeats: 'Dotes generales',
+    sectionAllFeats: 'Dotes disponibles',
     availableHeading: 'Disponibles',
     unavailableHeading: 'No disponibles',
     sheetTabTotal: '{count} dotes',

@@ -6,29 +6,9 @@
  * Asserts that <ClassPicker /> cables `buildPrestigeGateBuildState` +
  * `getPrestigeDecodedPrereqs` into `reachableAtLevelN`, so that:
  *
- *   - L9 with 8 levels of Mago (arcane class-level 8 ⇒ highestArcaneSpellLevel 4)
- *     SHOULD NOT satisfy Caballero Arcano's `minArcaneSpellLevel: 5` override,
- *     but crucially the row MUST no longer display 'Requisitos en revisión'
- *     (the current fail-closed branch-3 copy) because the override IS present
- *     in PRESTIGE_PREREQ_OVERRIDES and `enriched` should flip to true.
- *     At L9 with Mago 8 the arcane-spell threshold (5) is still unmet —
- *     highestArcaneSpellLevel(wizard@8) = 4 per FULL_CASTER_PROGRESS — so the
- *     row stays blocked on that specific blocker, not on 'unvetted'.
- *
- *     ALTERNATIVE scenario to lock: L9 with 9 levels of Mago (slot N=9 itself
- *     assigned to wizard) would give arcane-spell 5, but ClassPicker at L9
- *     evaluates PRIOR levels (1..8) via buildPrestigeGateBuildState, so the
- *     happy path uses Mago x8 prior + L9 current. That still keeps the row
- *     blocked on arcane-spell (needs 5, has 4). To demonstrate the gate
- *     'resolving' the arcane-spell blocker we need 9 arcane levels prior;
- *     this spec pivots to: seed L1..L9 = Mago then ACTIVATE L10 so prior
- *     class-levels include 9 wizard levels ⇒ highestArcaneSpellLevel 5 ⇒
- *     arcane-spell blocker cleared. The remaining 25 martial-weapon-feat
- *     requirements will surface as 'Requiere dote: ...' blockers — correct.
- *
- *   - L9 with 8 levels of Guerrero (no arcane at all) MUST surface the exact
- *     'Requiere lanzar conjuros arcanos de nivel 5' blocker label from the gate's
- *     arcaneSpellLabel(5), confirming enriched=true path is active.
+ *   - Caballero Arcano uses a Puerta-specific class-level gate: 5 levels of
+ *     Mago or 5 levels of Artífice, plus all martial weapon proficiencies.
+ *     Tanarukk satisfies the martial requirement racially.
  *
  *   - L1 regression: every prestige row remains disabled; detailed prereq
  *     rows may render, but no prestige row is selectable.
@@ -86,6 +66,27 @@ function setupL7WithSorcerer6AndMaestroFormasFeats(): void {
   useLevelProgressionStore.getState().setActiveLevel(7 as ProgressionLevel);
 }
 
+function setupActiveLevelAfterClassLevels(
+  classId: CanonicalId,
+  classLevelCount: number,
+  raceId: CanonicalId = 'race:human' as CanonicalId,
+): void {
+  useCharacterFoundationStore.getState().setRace(raceId);
+  useCharacterFoundationStore
+    .getState()
+    .setAlignment('alignment:true-neutral' as CanonicalId);
+
+  for (let level = 1; level <= classLevelCount; level += 1) {
+    useLevelProgressionStore
+      .getState()
+      .setLevelClassId(level as ProgressionLevel, classId);
+  }
+
+  useLevelProgressionStore
+    .getState()
+    .setActiveLevel((classLevelCount + 1) as ProgressionLevel);
+}
+
 function setupL1Humano(): void {
   useCharacterFoundationStore.getState().setRace('race:human' as CanonicalId);
   useCharacterFoundationStore
@@ -118,19 +119,84 @@ describe('Quick-260422-g7s — ClassPicker prestige reachability cabled to build
     expect(row?.textContent ?? '').not.toMatch(/Requisitos en revisión/);
   });
 
-  it('L9 con Guerrero 8 niveles: fila Caballero Arcano muestra blocker arcane-spell exacto', () => {
+  it('L9 con Guerrero 8 niveles: fila Caballero Arcano muestra requisito Mago/Artífice exacto', () => {
     setupL9WithClassProgression('class:fighter' as CanonicalId);
     render(createElement(ClassPicker));
 
     const row = document.querySelector('[data-class-id="class:caballero-arcano"]');
     expect(row, 'Caballero Arcano row must exist in prestige section').not.toBeNull();
 
-    // highestArcaneSpellLevel(fighter@8) = 0 ⇒ arcane-spell blocker fires with
-    // exact copy from arcaneSpellLabel(5). If this assertion passes we KNOW
-    // the gate ran branch 4 (decoded) successfully.
     expect(row?.textContent ?? '').toMatch(
-      /Requiere lanzar conjuros arcanos de nivel 5/,
+      /Requiere 5 niveles de Mago o 5 niveles de Artífice/,
     );
+  });
+
+  it('Tanarukk con Mago 4: Caballero Arcano sigue bloqueado por nivel de clase', () => {
+    setupActiveLevelAfterClassLevels(
+      'class:wizard' as CanonicalId,
+      4,
+      'race:tanarukk' as CanonicalId,
+    );
+    render(createElement(ClassPicker));
+
+    const row = document.querySelector('[data-class-id="class:caballero-arcano"]');
+    expect(row, 'Caballero Arcano row must exist at L5').not.toBeNull();
+    expect(row?.getAttribute('aria-disabled')).toBe('true');
+    expect(row?.textContent ?? '').toMatch(
+      /Requiere 5 niveles de Mago o 5 niveles de Artífice/,
+    );
+  });
+
+  it('Tanarukk con Mago 5: Caballero Arcano seleccionable en nivel 6', () => {
+    setupActiveLevelAfterClassLevels(
+      'class:wizard' as CanonicalId,
+      5,
+      'race:tanarukk' as CanonicalId,
+    );
+    render(createElement(ClassPicker));
+
+    const row = document.querySelector('[data-class-id="class:caballero-arcano"]');
+    expect(row, 'Caballero Arcano row must exist at L6').not.toBeNull();
+    expect(row?.getAttribute('aria-disabled')).toBe('false');
+  });
+
+  it('Tanarukk con Artífice 4: Caballero Arcano sigue bloqueado por nivel de clase', () => {
+    setupActiveLevelAfterClassLevels(
+      'class:artifice' as CanonicalId,
+      4,
+      'race:tanarukk' as CanonicalId,
+    );
+    render(createElement(ClassPicker));
+
+    const row = document.querySelector('[data-class-id="class:caballero-arcano"]');
+    expect(row, 'Caballero Arcano row must exist at L5').not.toBeNull();
+    expect(row?.getAttribute('aria-disabled')).toBe('true');
+    expect(row?.textContent ?? '').toMatch(
+      /Requiere 5 niveles de Mago o 5 niveles de Artífice/,
+    );
+  });
+
+  it('Tanarukk con Artífice 5: Caballero Arcano seleccionable en nivel 6', () => {
+    setupActiveLevelAfterClassLevels(
+      'class:artifice' as CanonicalId,
+      5,
+      'race:tanarukk' as CanonicalId,
+    );
+    render(createElement(ClassPicker));
+
+    const row = document.querySelector('[data-class-id="class:caballero-arcano"]');
+    expect(row, 'Caballero Arcano row must exist at L6').not.toBeNull();
+    expect(row?.getAttribute('aria-disabled')).toBe('false');
+  });
+
+  it('Humano con Mago 5: Caballero Arcano sigue bloqueado por competencias marciales', () => {
+    setupActiveLevelAfterClassLevels('class:wizard' as CanonicalId, 5);
+    render(createElement(ClassPicker));
+
+    const row = document.querySelector('[data-class-id="class:caballero-arcano"]');
+    expect(row, 'Caballero Arcano row must exist at L6').not.toBeNull();
+    expect(row?.getAttribute('aria-disabled')).toBe('true');
+    expect(row?.textContent ?? '').toMatch(/Requiere dote: Competencia con arma marcial/);
   });
 
   it('L1 regresión: toda clase de prestigio sigue deshabilitada', () => {

@@ -21,7 +21,7 @@ function classLevel(classId: string, className: string, amount = 1) {
   return { classId, className, amount };
 }
 
-const MARTIAL_WEAPON_PROFICIENCIES = [
+export const MARTIAL_WEAPON_PROFICIENCIES = [
   feat(
     'feat:competenciaarmamarcial-espcorta',
     'Competencia con arma marcial (espada corta)',
@@ -357,7 +357,10 @@ export const PRESTIGE_PREREQ_OVERRIDES: Partial<
     requiredFeats: [feat('feat:thug', 'Matón')],
   },
   'class:caballero-arcano': {
-    minArcaneSpellLevel: 5,
+    requiredAnyClassLevels: [
+      classLevel('class:wizard', 'Mago', 5),
+      classLevel('class:artifice', 'Artífice', 5),
+    ],
     requiredFeats: [...MARTIAL_WEAPON_PROFICIENCIES],
   },
   'class:shadowadept-arcane': {

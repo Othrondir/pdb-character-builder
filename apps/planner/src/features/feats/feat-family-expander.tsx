@@ -2,7 +2,7 @@ import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent } from 'rea
 
 import { shellCopyEs } from '@planner/lib/copy/es';
 import { extractFeatFamilyTargetLabel } from './family-labels';
-import type { FeatFamilyView } from './selectors';
+import type { FeatFamilyView, FeatOptionView } from './selectors';
 
 /**
  * Phase 12.4-08 (SPEC R7 / CONTEXT D-05) — inline <fieldset> expander
@@ -19,7 +19,7 @@ import type { FeatFamilyView } from './selectors';
  */
 export interface FeatFamilyExpanderProps {
   family: FeatFamilyView;
-  onSelectTarget: (featId: string) => void;
+  onSelectTarget: (target: FeatOptionView) => void;
   onClose: () => void;
 }
 
@@ -74,7 +74,7 @@ export function FeatFamilyExpander({
                 disabled={disabled}
                 defaultChecked={checked}
                 onChange={() => {
-                  if (!disabled) onSelectTarget(target.featId);
+                  if (!disabled) onSelectTarget(target);
                 }}
               />
               <span className="feat-family-expander__option-label">

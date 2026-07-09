@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { shellCopyEs } from '@planner/lib/copy/es';
 import { SelectionScreen } from '@planner/components/ui/selection-screen';
@@ -94,10 +94,31 @@ export function FeatBoard() {
     setIsEditingCompleted(false);
   }, [activeLevel]);
 
-  // Phase 15-02 D-04 — board owns the scroller ref; passed to <FeatSheet> so
-  // its auto-scroll-to-general effect can scope the [data-slot-section]
-  // querySelector under the FeatBoard subtree (no document-level lookup).
-  const scrollerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (boardView.invalidActiveFeatIds.length === 0) {
+      return;
+    }
+
+    const invalidFeatIds = new Set(boardView.invalidActiveFeatIds);
+    for (const entry of boardView.chosenFeats) {
+      if (!invalidFeatIds.has(entry.featId)) {
+        continue;
+      }
+      if (entry.slotKind === 'class-bonus') {
+        clearClassFeat(activeLevel, entry.slotIndex);
+      } else if (entry.slotKind === 'race-bonus') {
+        clearGeneralFeat(activeLevel, 1);
+      } else {
+        clearGeneralFeat(activeLevel, entry.slotIndex);
+      }
+    }
+  }, [
+    activeLevel,
+    boardView.chosenFeats,
+    boardView.invalidActiveFeatIds,
+    clearClassFeat,
+    clearGeneralFeat,
+  ]);
 
   if (boardView.emptyStateBody) {
     return (
@@ -122,7 +143,7 @@ export function FeatBoard() {
 
   return (
     <SelectionScreen title={shellCopyEs.stepper.stepTitles.feats} className="feat-board">
-      <div className="feat-board__main" ref={scrollerRef}>
+      <div className="feat-board__main">
         <header className="feat-picker__header">
           <h3 className="feat-picker__counter">{boardView.counterLabel}</h3>
         </header>
@@ -166,7 +187,6 @@ export function FeatBoard() {
             boardView={boardView}
             focusedFeatId={focusedFeatId}
             onFocusFeat={setFocusedFeatId}
-            scrollerRef={scrollerRef}
           />
         )}
       </div>

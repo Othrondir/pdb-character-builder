@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
-// Phase 12.8-03 — Dotes multi-slot UX regression guard.
-// F3 (D-04): auto-scroll to general section after class-bonus slot fills.
+// Phase 12.8-03 / quick 260702-a1e — Dotes multi-slot UX regression guard.
+// F3 (D-04): one unified feat list remains active after each slot fills.
 // F4 (D-05 + D-06): per-chip × deselect on FeatSummaryCard.
 //
 // Fixture helper mirrors tests/phase-12.8/skill-scroll-snap.e2e.spec.ts:
@@ -51,66 +51,40 @@ async function seedFixtureAndEnterDotes(page: Page): Promise<void> {
 
   // Switch to Dotes sub-step (data-substep="feats") for L1.
   await page.locator('[data-substep="feats"]').click();
-  await page.waitForSelector('[data-slot-section="class-bonus"]');
+  await page.waitForSelector('[data-slot-section="feats"]');
 }
 
-test.describe('F3 — Auto-scroll to general section on class-slot completion', () => {
-  test('first general-section row is in viewport after class-bonus click', async ({
+test.describe('F3 — Unified feat list for multi-slot levels', () => {
+  test('the single feat section stays mounted after a class-compatible click', async ({
     page,
   }) => {
     await seedFixtureAndEnterDotes(page);
 
-    // Click the first selectable class-bonus row.
-    const firstClassRow = page
-      .locator(
-        '[data-slot-section="class-bonus"] button.feat-picker__row:not([aria-disabled="true"]):not(.feat-picker__row--family)',
-      )
-      .first();
-    await firstClassRow.click();
+    await expect(page.locator('[data-slot-section]')).toHaveCount(1);
+    await expect(page.locator('[data-slot-section="feats"]')).toBeVisible();
 
-    // After auto-scroll (rAF + scrollIntoView smooth), the first
-    // general-section row should have its bounding box inside the
-    // viewport vertically.
-    const firstGeneralRow = page
-      .locator(
-        '[data-slot-section="general"] button.feat-picker__row:not(.feat-picker__row--family)',
-      )
-      .first();
-    await expect
-      .poll(
-        async () => {
-          const box = await firstGeneralRow.boundingBox();
-          if (!box) return false;
-          const vh = await page.evaluate(() => window.innerHeight);
-          return box.y >= 0 && box.y + box.height <= vh;
-        },
-        { timeout: 2000 },
-      )
-      .toBe(true);
+    await page.locator('[data-slot-section="feats"] [data-feat-id="feat:carrera"]').click();
+
+    await expect(page.locator('[data-slot-section]')).toHaveCount(1);
+    await expect(page.locator('[data-slot-section="feats"]')).toBeVisible();
+    await expect(page.locator('[data-slot-section="general"]')).toHaveCount(0);
   });
 
-  test('clicking a general row after the class row fills both slots (counter 2/2, distinct chips)', async ({
+  test('clicking another row in the same list fills both slots (counter 2/2, distinct chips)', async ({
     page,
   }) => {
     await seedFixtureAndEnterDotes(page);
 
-    const firstClassRow = page
-      .locator(
-        '[data-slot-section="class-bonus"] button.feat-picker__row:not([aria-disabled="true"]):not(.feat-picker__row--family)',
-      )
-      .first();
+    const firstClassRow = page.locator(
+      '[data-slot-section="feats"] [data-feat-id="feat:carrera"]',
+    );
     const classLabelText =
       (await firstClassRow.locator('.feat-picker__label').textContent())?.trim() ?? '';
     await firstClassRow.click();
 
-    // Wait for auto-scroll smooth animation to settle.
-    await page.waitForTimeout(500);
-
-    const firstGeneralRow = page
-      .locator(
-        '[data-slot-section="general"] button.feat-picker__row:not([aria-disabled="true"]):not(.feat-picker__row--family)',
-      )
-      .first();
+    const firstGeneralRow = page.locator(
+      '[data-slot-section="feats"] [data-feat-id="feat:alertness"]',
+    );
     const generalLabelText =
       (await firstGeneralRow.locator('.feat-picker__label').textContent())?.trim() ?? '';
     await firstGeneralRow.click();
@@ -136,16 +110,13 @@ test.describe('F4 — FeatSummaryCard per-chip × deselect', () => {
     await seedFixtureAndEnterDotes(page);
     await page
       .locator(
-        '[data-slot-section="class-bonus"] button.feat-picker__row:not([aria-disabled="true"]):not(.feat-picker__row--family)',
+        '[data-slot-section="feats"] [data-feat-id="feat:carrera"]',
       )
-      .first()
       .click();
-    await page.waitForTimeout(500);
     await page
       .locator(
-        '[data-slot-section="general"] button.feat-picker__row:not([aria-disabled="true"]):not(.feat-picker__row--family)',
+        '[data-slot-section="feats"] [data-feat-id="feat:alertness"]',
       )
-      .first()
       .click();
     await expect(page.locator('.feat-summary-card')).toBeVisible({ timeout: 2000 });
 
@@ -154,7 +125,7 @@ test.describe('F4 — FeatSummaryCard per-chip × deselect', () => {
 
     // Card unmounts; the full sheet re-renders.
     await expect(page.locator('.feat-summary-card')).toBeHidden({ timeout: 2000 });
-    await expect(page.locator('[data-slot-section="class-bonus"]')).toBeVisible();
+    await expect(page.locator('[data-slot-section="feats"]')).toBeVisible();
   });
 
   test('general chip × empties the general slot without clearing the class slot', async ({
@@ -163,16 +134,13 @@ test.describe('F4 — FeatSummaryCard per-chip × deselect', () => {
     await seedFixtureAndEnterDotes(page);
     await page
       .locator(
-        '[data-slot-section="class-bonus"] button.feat-picker__row:not([aria-disabled="true"]):not(.feat-picker__row--family)',
+        '[data-slot-section="feats"] [data-feat-id="feat:carrera"]',
       )
-      .first()
       .click();
-    await page.waitForTimeout(500);
     await page
       .locator(
-        '[data-slot-section="general"] button.feat-picker__row:not([aria-disabled="true"]):not(.feat-picker__row--family)',
+        '[data-slot-section="feats"] [data-feat-id="feat:alertness"]',
       )
-      .first()
       .click();
     await expect(page.locator('.feat-summary-card')).toBeVisible({ timeout: 2000 });
 
@@ -189,10 +157,9 @@ test.describe('F4 — FeatSummaryCard per-chip × deselect', () => {
 
     await expect(page.locator('.feat-summary-card')).toBeHidden({ timeout: 2000 });
 
-    // After re-render, the class-bonus section shows the still-chosen
-    // row carrying `.feat-picker__row--chosen`.
+    // After re-render, the unified list shows the still-chosen class row.
     const chosenClassRow = page
-      .locator('[data-slot-section="class-bonus"] button.feat-picker__row--chosen')
+      .locator('[data-slot-section="feats"] button.feat-picker__row--chosen')
       .first();
     const chosenClassLabel = (
       await chosenClassRow.locator('.feat-picker__label').textContent()

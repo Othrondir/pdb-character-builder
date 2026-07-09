@@ -115,17 +115,17 @@ describe('Phase 16-02 — Dote racial section (FEAT-06, D-04 + D-06)', () => {
     ).not.toBeNull();
   });
 
-  it('Humano L1 Guerrero renders three selectable slot sections: class, race, general', () => {
+  it('Humano L1 Guerrero renders one selectable feat section for all slot types', () => {
     setupL1HumanoGuerrero();
     render(createElement(FeatBoard));
     expect(
       Array.from(document.querySelectorAll('[data-slot-section]')).map((node) =>
         node.getAttribute('data-slot-section'),
       ),
-    ).toEqual(['class-bonus', 'race-bonus', 'general']);
+    ).toEqual(['feats']);
     expect(
-      document.querySelector('[data-slot-section="race-bonus"]')?.textContent,
-    ).toMatch(/Dote racial: Humano/);
+      document.querySelector('[data-slot-section="feats"]')?.textContent,
+    ).toMatch(/Dotes disponibles/);
   });
 
   it('Humano L1 Guerrero can fill class, race-bonus, and general slots from the UI', () => {
@@ -133,19 +133,19 @@ describe('Phase 16-02 — Dote racial section (FEAT-06, D-04 + D-06)', () => {
     render(createElement(FeatBoard));
 
     const classRow = document.querySelector<HTMLElement>(
-      '[data-slot-section="class-bonus"] [data-feat-id="feat:carrera"]',
+      '[data-slot-section="feats"] [data-feat-id="feat:carrera"]',
     );
     expect(classRow).not.toBeNull();
     fireEvent.click(classRow!);
 
     const raceRow = document.querySelector<HTMLElement>(
-      '[data-slot-section="race-bonus"] [data-feat-id="feat:alertness"]',
+      '[data-slot-section="feats"] [data-feat-id="feat:alertness"]',
     );
     expect(raceRow).not.toBeNull();
     fireEvent.click(raceRow!);
 
     const generalRow = document.querySelector<HTMLElement>(
-      '[data-slot-section="general"] [data-feat-id="feat:ironwill"]',
+      '[data-slot-section="feats"] [data-feat-id="feat:ironwill"]',
     );
     expect(generalRow).not.toBeNull();
     fireEvent.click(generalRow!);
@@ -165,13 +165,13 @@ describe('Phase 16-02 — Dote racial section (FEAT-06, D-04 + D-06)', () => {
     render(createElement(FeatBoard));
 
     const raceRow = document.querySelector<HTMLElement>(
-      '[data-slot-section="race-bonus"] [data-feat-id="feat:alertness"]',
+      '[data-slot-section="feats"] [data-feat-id="feat:alertness"]',
     );
     expect(raceRow).not.toBeNull();
     fireEvent.click(raceRow!);
 
     const nextVisibleRaceRow = document.querySelector<HTMLElement>(
-      '[data-slot-section="race-bonus"] [data-feat-id="feat:ironwill"]',
+      '[data-slot-section="feats"] [data-feat-id="feat:ironwill"]',
     );
     expect(nextVisibleRaceRow).not.toBeNull();
     fireEvent.click(nextVisibleRaceRow!);
@@ -181,7 +181,7 @@ describe('Phase 16-02 — Dote racial section (FEAT-06, D-04 + D-06)', () => {
     expect(levelOneFeats.generalFeatId).toBe('feat:ironwill');
   });
 
-  it('auto-scrolls to the general section when the race-bonus slot completes', async () => {
+  it('does not auto-scroll when the race-bonus slot completes', async () => {
     setupL1HumanoGuerrero();
     useFeatStore
       .getState()
@@ -197,18 +197,17 @@ describe('Phase 16-02 — Dote racial section (FEAT-06, D-04 + D-06)', () => {
       render(createElement(FeatBoard));
 
       const raceRow = document.querySelector<HTMLElement>(
-        '[data-slot-section="race-bonus"] [data-feat-id="feat:alertness"]',
+        '[data-slot-section="feats"] [data-feat-id="feat:alertness"]',
       );
       expect(raceRow).not.toBeNull();
       fireEvent.click(raceRow!);
 
       await waitFor(() => {
-        expect(
-          scrolledElements.some((element) =>
-            element.closest('[data-slot-section="general"]'),
-          ),
-        ).toBe(true);
+        expect(useFeatStore.getState().levels[0]!.bonusGeneralFeatIds[0]).toBe(
+          'feat:alertness',
+        );
       });
+      expect(scrolledElements).toHaveLength(0);
     } finally {
       window.HTMLElement.prototype.scrollIntoView = originalScrollIntoView;
     }
