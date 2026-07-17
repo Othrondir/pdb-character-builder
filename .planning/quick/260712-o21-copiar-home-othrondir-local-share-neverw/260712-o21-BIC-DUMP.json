@@ -1,0 +1,268 @@
+{
+  "source": {
+    "path": "/home/othrondir/.local/share/Neverwinter Nights/localvault/avakotelimpred37.bic",
+    "destination": "./avakotelimpred37.bic",
+    "sizeBytes": 503940,
+    "modified": "2026-07-12 17:12:45.604000071 +0200",
+    "sha256": "13be96aaf56a663d5415f16a2b39117d0f4d7b5fa9b145fa8bab3e4c40df87d7"
+  },
+  "gff": {
+    "fileType": "BIC ",
+    "version": "V3.2",
+    "structCount": 2325,
+    "fieldCount": 22057,
+    "labelCount": 386
+  },
+  "character": {
+    "firstName": "Avakot",
+    "lastName": "el Impredecible",
+    "race": {
+      "sourceRow": 6,
+      "label": "Humano"
+    },
+    "rootAbilities": {
+      "str": 18,
+      "dex": 14,
+      "con": 12,
+      "int": 14,
+      "wis": 8,
+      "cha": 14
+    },
+    "classList": [
+      { "sourceRow": 57, "label": "Brujo", "levels": 7 },
+      { "sourceRow": 61, "label": "Paladin Oscuro", "levels": 4 },
+      { "sourceRow": 44, "label": "Ladrón Cofrade", "levels": 5 }
+    ],
+    "lvlStatList": [
+      {
+        "level": 1,
+        "classRow": 57,
+        "hitDieRoll": 6,
+        "abilityCode": null,
+        "skillPointsRemaining": 16,
+        "skillRankDeltas": [],
+        "featRows": [2, 3, 4, 46, 258, 1109, 1110, 1111, 1152, 1154, 1156, 1158, 1159, 1205, 1210, 1211, 1212, 1213, 1214, 1215, 1217, 1465, 1181, 40]
+      },
+      {
+        "level": 2,
+        "classRow": 57,
+        "hitDieRoll": 6,
+        "abilityCode": null,
+        "skillPointsRemaining": 0,
+        "skillRankDeltas": { "7": 1, "16": 5, "18": 1, "23": 3, "24": 3, "30": 1, "34": 1, "35": 2 },
+        "featRows": []
+      },
+      {
+        "level": 3,
+        "classRow": 57,
+        "hitDieRoll": 6,
+        "abilityCode": null,
+        "skillPointsRemaining": 0,
+        "skillRankDeltas": { "16": 1, "19": 1, "35": 1 },
+        "featRows": [196, 1220]
+      },
+      {
+        "level": 4,
+        "classRow": 61,
+        "hitDieRoll": 7,
+        "abilityCode": 3,
+        "skillPointsRemaining": 0,
+        "skillRankDeltas": { "5": 4 },
+        "featRows": [32, 472, 1169, 1170, 1171, 1172, 1173, 1174, 1175, 1176, 1177, 1178, 1179, 1180, 1182, 1183, 1184, 1185, 1186, 1187, 1188, 1189, 1192, 1193, 1194, 1198, 1206, 1207, 1208, 1303, 1564, 1565, 1566, 1567]
+      },
+      {
+        "level": 5,
+        "classRow": 61,
+        "hitDieRoll": 7,
+        "abilityCode": null,
+        "skillPointsRemaining": 0,
+        "skillRankDeltas": { "5": 4 },
+        "featRows": [299, 473]
+      },
+      {
+        "level": 6,
+        "classRow": 61,
+        "hitDieRoll": 6,
+        "abilityCode": null,
+        "skillPointsRemaining": 0,
+        "skillRankDeltas": { "8": 3, "27": 1 },
+        "featRows": [219, 1304, 402]
+      },
+      {
+        "level": 7,
+        "classRow": 57,
+        "hitDieRoll": 5,
+        "abilityCode": null,
+        "skillPointsRemaining": 0,
+        "skillRankDeltas": { "16": 2, "19": 2 },
+        "featRows": [1469]
+      },
+      {
+        "level": 8,
+        "classRow": 57,
+        "hitDieRoll": 4,
+        "abilityCode": 3,
+        "skillPointsRemaining": 0,
+        "skillRankDeltas": { "19": 5 },
+        "featRows": []
+      },
+      {
+        "level": 9,
+        "classRow": 61,
+        "hitDieRoll": 6,
+        "abilityCode": null,
+        "skillPointsRemaining": 4,
+        "skillRankDeltas": { "1": 1 },
+        "featRows": [294, 414]
+      },
+      {
+        "level": 10,
+        "classRow": 57,
+        "hitDieRoll": 3,
+        "abilityCode": null,
+        "skillPointsRemaining": 0,
+        "skillRankDeltas": { "1": 7, "19": 2 },
+        "featRows": []
+      },
+      {
+        "level": 11,
+        "classRow": 44,
+        "hitDieRoll": 6,
+        "abilityCode": null,
+        "skillPointsRemaining": 1,
+        "skillRankDeltas": { "21": 4 },
+        "featRows": [185, 834, 915, 1232]
+      },
+      {
+        "level": 12,
+        "classRow": 44,
+        "hitDieRoll": 3,
+        "abilityCode": 0,
+        "skillPointsRemaining": 0,
+        "skillRankDeltas": { "17": 8, "21": 1 },
+        "featRows": [195, 1223, 1226]
+      },
+      {
+        "level": 13,
+        "classRow": 44,
+        "hitDieRoll": 5,
+        "abilityCode": null,
+        "skillPointsRemaining": 0,
+        "skillRankDeltas": { "6": 9 },
+        "featRows": [835, 1234, 1284]
+      },
+      {
+        "level": 14,
+        "classRow": 44,
+        "hitDieRoll": 6,
+        "abilityCode": null,
+        "skillPointsRemaining": 1,
+        "skillRankDeltas": { "6": 8 },
+        "featRows": [1289, 408]
+      },
+      {
+        "level": 15,
+        "classRow": 57,
+        "hitDieRoll": 5,
+        "abilityCode": null,
+        "skillPointsRemaining": 2,
+        "skillRankDeltas": { "1": 4 },
+        "featRows": [332, 1500]
+      },
+      {
+        "level": 16,
+        "classRow": 44,
+        "hitDieRoll": 4,
+        "abilityCode": 0,
+        "skillPointsRemaining": 0,
+        "skillRankDeltas": { "6": 2, "17": 9 },
+        "featRows": [836, 1290, 1327]
+      }
+    ],
+    "rootSkillRanks": {
+      "1": 12,
+      "5": 8,
+      "6": 19,
+      "7": 1,
+      "8": 3,
+      "16": 8,
+      "17": 17,
+      "18": 1,
+      "19": 10,
+      "21": 5,
+      "23": 3,
+      "24": 3,
+      "27": 1,
+      "30": 1,
+      "34": 1,
+      "35": 3
+    },
+    "globalOnlyFeatRows": [1486, 1472, 1471, 1482, 1484, 1483, 1493]
+  },
+  "mappings": {
+    "abilityCodes": {
+      "0": "Fuerza",
+      "1": "Destreza",
+      "2": "Constitución",
+      "3": "Inteligencia",
+      "4": "Sabiduría",
+      "5": "Carisma"
+    },
+    "skillRows": {
+      "1": "Concentración",
+      "5": "Esconderse",
+      "6": "Escuchar",
+      "7": "Saber (arcano)",
+      "8": "Moverse sigilosamente",
+      "16": "Conocimiento de conjuros",
+      "17": "Avistar",
+      "18": "Saber (otros)",
+      "19": "Usar objeto mágico",
+      "21": "Piruetas",
+      "23": "Engañar",
+      "24": "Intimidar",
+      "27": "Montar",
+      "30": "Disfrazarse",
+      "34": "Hablar un idioma",
+      "35": "Reunir información"
+    },
+    "globalOnlyFeats": {
+      "1486": "Invocación Golpe Horrible",
+      "1472": "Invocación Suerte del Oscuro",
+      "1471": "Invocación Seducción",
+      "1482": "Invocación Huir de escena",
+      "1484": "Invocación Explosión de Azufre",
+      "1483": "Invocación Hechizar monstruo",
+      "1493": "Invocación Explosión de repulsión"
+    },
+    "resolvedDirectlyFromCurrentFeat2daAndTlk": {
+      "258": "Aprendizaje rápido",
+      "1465": "Explosión Sobrenatural",
+      "1469": "Engañar Objeto",
+      "414": "Escudo divino"
+    },
+    "datasets": {
+      "classes": "puerta-ee-2026-04-30+cf6e8aad",
+      "races": "puerta-ee-2026-04-28+cf6e8aad",
+      "skills": "puerta-ee-2026-04-17+cf6e8aad",
+      "feats": "puerta-ee-2026-04-17+cf6e8aad",
+      "nwsyncManifestSha1": "cf6e8aad5751930e345266b84a3be31d9d67f3b1"
+    }
+  },
+  "consistency": {
+    "levelCount": 16,
+    "classCountsMatchRootClassList": true,
+    "perLevelSkillDeltasMatchRootSkillList": true,
+    "historicalFeatCount": 85,
+    "globalFeatCount": 92,
+    "globalOnlyFeatCount": 7,
+    "inferredStartingAbilities": {
+      "str": 16,
+      "dex": 14,
+      "con": 12,
+      "int": 12,
+      "wis": 8,
+      "cha": 14
+    }
+  }
+}

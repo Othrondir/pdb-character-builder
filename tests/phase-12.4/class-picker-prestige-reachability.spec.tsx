@@ -95,6 +95,44 @@ function setupL1Humano(): void {
   useLevelProgressionStore.getState().setActiveLevel(1 as ProgressionLevel);
 }
 
+function setupL7BarbaroForFrenziedBerserker(
+  includeIntimidatingRage = true,
+): void {
+  useCharacterFoundationStore.getState().setRace('race:elf' as CanonicalId);
+  useCharacterFoundationStore
+    .getState()
+    .setAlignment('alignment:true-neutral' as CanonicalId);
+  useCharacterFoundationStore.getState().setBaseAttribute('str', 13);
+
+  for (let level = 1; level <= 6; level += 1) {
+    useLevelProgressionStore
+      .getState()
+      .setLevelClassId(
+        level as ProgressionLevel,
+        'class:barbarian' as CanonicalId,
+      );
+  }
+
+  useFeatStore
+    .getState()
+    .setGeneralFeat(
+      1 as ProgressionLevel,
+      'feat:ataquepoderoso' as CanonicalId,
+    );
+  useFeatStore
+    .getState()
+    .setGeneralFeat(3 as ProgressionLevel, 'feat:cleave' as CanonicalId);
+  if (includeIntimidatingRage) {
+    useFeatStore
+      .getState()
+      .setGeneralFeat(
+        6 as ProgressionLevel,
+        'feat:furiaintimidatoria' as CanonicalId,
+      );
+  }
+  useLevelProgressionStore.getState().setActiveLevel(7 as ProgressionLevel);
+}
+
 describe('Quick-260422-g7s — ClassPicker prestige reachability cabled to build state + overrides', () => {
   beforeEach(() => {
     cleanup();
@@ -197,6 +235,46 @@ describe('Quick-260422-g7s — ClassPicker prestige reachability cabled to build
     expect(row, 'Caballero Arcano row must exist at L6').not.toBeNull();
     expect(row?.getAttribute('aria-disabled')).toBe('true');
     expect(row?.textContent ?? '').toMatch(/Requiere dote: Competencia con arma marcial/);
+  });
+
+  it('Bárbaro 6 con Furia Intimidatoria cumple la puerta de Berserker frenético en nivel 7', () => {
+    setupL7BarbaroForFrenziedBerserker();
+    render(createElement(ClassPicker));
+
+    const row = document.querySelector(
+      '[data-class-id="class:frenzied-berserker"]',
+    );
+    expect(row, 'Berserker frenético row must exist at L7').not.toBeNull();
+    expect(row?.getAttribute('aria-disabled')).toBe('false');
+    const intimidatingRageRequirement = Array.from(
+      row?.querySelectorAll<HTMLElement>('[data-requirement-status]') ?? [],
+    ).find((requirement) =>
+      requirement.textContent?.includes('Furia Intimidatoria'),
+    );
+    expect(intimidatingRageRequirement).toBeDefined();
+    expect(
+      intimidatingRageRequirement?.getAttribute('data-requirement-status'),
+    ).toBe('met');
+  });
+
+  it('Bárbaro 6 sin Furia Intimidatoria mantiene bloqueado Berserker frenético', () => {
+    setupL7BarbaroForFrenziedBerserker(false);
+    render(createElement(ClassPicker));
+
+    const row = document.querySelector(
+      '[data-class-id="class:frenzied-berserker"]',
+    );
+    expect(row, 'Berserker frenético row must exist at L7').not.toBeNull();
+    expect(row?.getAttribute('aria-disabled')).toBe('true');
+    const intimidatingRageRequirement = Array.from(
+      row?.querySelectorAll<HTMLElement>('[data-requirement-status]') ?? [],
+    ).find((requirement) =>
+      requirement.textContent?.includes('Furia Intimidatoria'),
+    );
+    expect(intimidatingRageRequirement).toBeDefined();
+    expect(
+      intimidatingRageRequirement?.getAttribute('data-requirement-status'),
+    ).toBe('unmet');
   });
 
   it('L1 regresión: toda clase de prestigio sigue deshabilitada', () => {

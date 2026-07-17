@@ -96,6 +96,26 @@ describe('phase 06 feat slot determination', () => {
     expect(slots.autoGrantedFeatIds).toContain('feat:derribo');
   });
 
+  it('offers Intimidating Rage in the Barbarian general-feat pool once Rage is auto-granted', () => {
+    const result = getEligibleFeats(
+      createBuildState({
+        characterLevel: 1,
+        classLevels: { 'class:barbarian': 1 },
+        activeClassIdAtLevel: 'class:barbarian',
+      }),
+      'class:barbarian',
+      1,
+      compiledFeatCatalog,
+      compiledClassCatalog,
+    );
+
+    expect(
+      result.generalFeats.some(
+        (feat) => feat.id === 'feat:furiaintimidatoria',
+      ),
+    ).toBe(true);
+  });
+
   it('returns no auto-granted feats for a null classId', () => {
     const slots = determineFeatSlots(
       createBuildState({

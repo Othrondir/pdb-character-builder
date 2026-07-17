@@ -108,6 +108,22 @@ function setupL1Brujo(): void {
   useFeatStore.getState().setActiveLevel(1 as ProgressionLevel);
 }
 
+function setupL1Barbaro(): void {
+  useCharacterFoundationStore
+    .getState()
+    .setRace('race:elf' as CanonicalId);
+  useCharacterFoundationStore
+    .getState()
+    .setAlignment('alignment:true-neutral' as CanonicalId);
+  useLevelProgressionStore
+    .getState()
+    .setLevelClassId(1 as ProgressionLevel, 'class:barbarian' as CanonicalId);
+  useLevelProgressionStore
+    .getState()
+    .setActiveLevel(1 as ProgressionLevel);
+  useFeatStore.getState().setActiveLevel(1 as ProgressionLevel);
+}
+
 function setupL1HumanoBrujo(): void {
   useCharacterFoundationStore
     .getState()
@@ -503,6 +519,23 @@ describe('Phase 12.4-07 — Dotes selectability states (SPEC R5)', () => {
       );
       expect(row).not.toBeNull();
       expect(row!.getAttribute('aria-disabled')).toBe('false');
+    });
+
+    it('B9a: Bárbaro L1 renders Furia Intimidatoria as a selectable general feat', () => {
+      setupL1Barbaro();
+      render(createElement(FeatBoard));
+
+      const row = document.querySelector<HTMLElement>(
+        '[data-feat-id="feat:furiaintimidatoria"]',
+      );
+      expect(row).not.toBeNull();
+      expect(row!.getAttribute('aria-disabled')).toBe('false');
+      expect(row!.textContent).toMatch(/Furia Intimidatoria/);
+
+      fireEvent.click(row!);
+      expect(useFeatStore.getState().levels[0]?.generalFeatId).toBe(
+        'feat:furiaintimidatoria',
+      );
     });
 
     it('B9b: Brujo L1 does not render light-armor proficiency already auto-granted', () => {
