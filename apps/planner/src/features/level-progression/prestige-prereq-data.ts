@@ -228,10 +228,10 @@ export const PRESTIGE_PREREQ_OVERRIDES: Partial<
   Record<CanonicalId, DecodedPrereqs>
 > = {
   'class:shadowdancer': {
-    minBab: 2,
     minSkillRanks: [
+      skill('skill:esconderse', 10, 'Esconderse'),
       skill('skill:moversesigilosamente', 8, 'Moverse sigilosamente'),
-      skill('skill:equilibrio', 5, 'Equilibrio'),
+      skill('skill:interpretar', 5, 'Interpretar'),
     ],
     requiredFeats: [
       feat('feat:dodge', 'Esquiva'),

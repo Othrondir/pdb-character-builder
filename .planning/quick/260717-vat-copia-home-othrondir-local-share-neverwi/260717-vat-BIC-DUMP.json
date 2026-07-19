@@ -1,0 +1,1372 @@
+{
+  "metadata": {
+    "sourcePath": "/home/othrondir/.local/share/Neverwinter Nights/localvault/avakotelimpred54.bic",
+    "destination": "./avakotelimpred54.bic"
+  },
+  "header": {
+    "fileType": "BIC ",
+    "version": "V3.2",
+    "structOffset": 56,
+    "structCount": 2323,
+    "fieldOffset": 27932,
+    "fieldCount": 22299,
+    "labelOffset": 295520,
+    "labelCount": 392,
+    "fieldDataOffset": 301792,
+    "fieldDataCount": 84713,
+    "fieldIndicesOffset": 386505,
+    "fieldIndicesCount": 85860,
+    "listIndicesOffset": 472365,
+    "listIndicesCount": 9404
+  },
+  "firstName": "Avakot",
+  "lastName": "el Impredecible",
+  "race": 6,
+  "subrace": "",
+  "experience": 120001,
+  "classes": [
+    {
+      "classRow": 57,
+      "classLabel": "Brujo",
+      "classLevel": 7
+    },
+    {
+      "classRow": 61,
+      "classLabel": "Paladín Oscuro",
+      "classLevel": 4
+    },
+    {
+      "classRow": 44,
+      "classLabel": "Ladrón Cofrade",
+      "classLevel": 5
+    }
+  ],
+  "rootFeatCount": 92,
+  "rootSkillRanks": {
+    "5": 8,
+    "6": 19,
+    "7": 1,
+    "8": 3,
+    "15": 1,
+    "16": 13,
+    "17": 19,
+    "18": 1,
+    "19": 14,
+    "21": 5,
+    "23": 3,
+    "24": 3,
+    "27": 1,
+    "30": 1,
+    "34": 1,
+    "35": 3
+  },
+  "abilityTimeline": [
+    {
+      "moment": "Creación inferida",
+      "FUE": 16,
+      "DES": 14,
+      "CON": 12,
+      "INT": 12,
+      "SAB": 8,
+      "CAR": 14
+    },
+    {
+      "moment": "Nivel 4 (+INT)",
+      "FUE": 16,
+      "DES": 14,
+      "CON": 12,
+      "INT": 13,
+      "SAB": 8,
+      "CAR": 14
+    },
+    {
+      "moment": "Nivel 8 (+INT)",
+      "FUE": 16,
+      "DES": 14,
+      "CON": 12,
+      "INT": 14,
+      "SAB": 8,
+      "CAR": 14
+    },
+    {
+      "moment": "Nivel 12 (+FUE)",
+      "FUE": 17,
+      "DES": 14,
+      "CON": 12,
+      "INT": 14,
+      "SAB": 8,
+      "CAR": 14
+    },
+    {
+      "moment": "Nivel 16 (+FUE)",
+      "FUE": 18,
+      "DES": 14,
+      "CON": 12,
+      "INT": 14,
+      "SAB": 8,
+      "CAR": 14
+    }
+  ],
+  "abilityFinal": {
+    "FUE": 18,
+    "DES": 14,
+    "CON": 12,
+    "INT": 14,
+    "SAB": 8,
+    "CAR": 14
+  },
+  "unassignedGlobalFeats": [
+    {
+      "featId": 1471,
+      "label": "Invocación Seducción"
+    },
+    {
+      "featId": 1472,
+      "label": "Invocación Suerte del Oscuro"
+    },
+    {
+      "featId": 1482,
+      "label": "Invocación Huir de escena"
+    },
+    {
+      "featId": 1483,
+      "label": "Invocación Hechizar monstruo"
+    },
+    {
+      "featId": 1484,
+      "label": "Invocación Explosión de Azufre"
+    },
+    {
+      "featId": 1486,
+      "label": "Invocación Golpe Horrible"
+    },
+    {
+      "featId": 1493,
+      "label": "Invocación Explosión de repulsión"
+    }
+  ],
+  "validation": {
+    "skillRowsChecked": 39,
+    "skillHistoryMatchesRoot": true,
+    "skillPointCostsMatchBank": true,
+    "historicalFeatCount": 85,
+    "globalFeatCount": 92,
+    "globalOnlyFeatCount": 7,
+    "selectedFeatCount": 9,
+    "expectedSelectableSlotCount": 9,
+    "selectionClassification": "curated-from-puerta-2da-and-snapshots-33-54"
+  },
+  "levels": [
+    {
+      "level": 1,
+      "classRow": 57,
+      "classLabel": "Brujo",
+      "classLevel": 1,
+      "hitDie": 6,
+      "skillPointsGained": 16,
+      "skillPointsSpent": 0,
+      "skillPointsSpentFromAllocations": 0,
+      "skillPointsRemaining": 16,
+      "featsAdded": [
+        {
+          "featId": 2,
+          "label": "(PB) Varita de emociones",
+          "selected": false
+        },
+        {
+          "featId": 3,
+          "label": "(PB) Bolsa de dados",
+          "selected": false
+        },
+        {
+          "featId": 4,
+          "label": "(PB) Herramientas del jugador",
+          "selected": false
+        },
+        {
+          "featId": 46,
+          "label": "Competencia con arma (sencilla)",
+          "selected": false
+        },
+        {
+          "featId": 258,
+          "label": "Aprendizaje rápido",
+          "selected": false
+        },
+        {
+          "featId": 1109,
+          "label": "(PB) Guardar personaje",
+          "selected": false
+        },
+        {
+          "featId": 1110,
+          "label": "(PB) Ausente",
+          "selected": false
+        },
+        {
+          "featId": 1111,
+          "label": "(PB) Controlar Convocados",
+          "selected": false
+        },
+        {
+          "featId": 1152,
+          "label": "Derribo",
+          "selected": false
+        },
+        {
+          "featId": 1154,
+          "label": "Desarme",
+          "selected": false
+        },
+        {
+          "featId": 1156,
+          "label": "Embestida",
+          "selected": false
+        },
+        {
+          "featId": 1158,
+          "label": "Combatir a la defensiva",
+          "selected": false
+        },
+        {
+          "featId": 1159,
+          "label": "Defensa total",
+          "selected": false
+        },
+        {
+          "featId": 1205,
+          "label": "Competencia con armadura (ligera)",
+          "selected": false
+        },
+        {
+          "featId": 1210,
+          "label": "Cargar",
+          "selected": false
+        },
+        {
+          "featId": 1211,
+          "label": "Daño atenuado",
+          "selected": false
+        },
+        {
+          "featId": 1212,
+          "label": "Fintar",
+          "selected": false
+        },
+        {
+          "featId": 1213,
+          "label": "Presa",
+          "selected": false
+        },
+        {
+          "featId": 1214,
+          "label": "Romper arma",
+          "selected": false
+        },
+        {
+          "featId": 1215,
+          "label": "Arrollar",
+          "selected": false
+        },
+        {
+          "featId": 1217,
+          "label": "Prestar ayuda",
+          "selected": false
+        },
+        {
+          "featId": 1465,
+          "label": "Explosión Sobrenatural",
+          "selected": false
+        },
+        {
+          "featId": 1181,
+          "label": "Competencia con arma marcial (espadón)",
+          "selected": true
+        },
+        {
+          "featId": 40,
+          "label": "Dureza",
+          "selected": true
+        }
+      ],
+      "skillsAdded": [],
+      "abilityIncrease": null,
+      "abilitiesAfterLevel": {
+        "FUE": 16,
+        "DES": 14,
+        "CON": 12,
+        "INT": 12,
+        "SAB": 8,
+        "CAR": 14
+      },
+      "featCountAtLevel": 24,
+      "skillRanksAfterLevel": {}
+    },
+    {
+      "level": 2,
+      "classRow": 57,
+      "classLabel": "Brujo",
+      "classLevel": 2,
+      "hitDie": 6,
+      "skillPointsGained": 4,
+      "skillPointsSpent": 0,
+      "skillPointsSpentFromAllocations": 0,
+      "skillPointsRemaining": 20,
+      "featsAdded": [],
+      "skillsAdded": [],
+      "abilityIncrease": null,
+      "abilitiesAfterLevel": {
+        "FUE": 16,
+        "DES": 14,
+        "CON": 12,
+        "INT": 12,
+        "SAB": 8,
+        "CAR": 14
+      },
+      "featCountAtLevel": 0,
+      "skillRanksAfterLevel": {}
+    },
+    {
+      "level": 3,
+      "classRow": 57,
+      "classLabel": "Brujo",
+      "classLevel": 3,
+      "hitDie": 6,
+      "skillPointsGained": 4,
+      "skillPointsSpent": 21,
+      "skillPointsSpentFromAllocations": 21,
+      "skillPointsRemaining": 3,
+      "featsAdded": [
+        {
+          "featId": 196,
+          "label": "Reducción del daño 1",
+          "selected": false
+        },
+        {
+          "featId": 1220,
+          "label": "Ataque poderoso",
+          "selected": true
+        }
+      ],
+      "skillsAdded": [
+        {
+          "skillId": 7,
+          "label": "Saber (arcano)",
+          "invested": 1,
+          "rankBefore": 0,
+          "rankAfter": 1,
+          "isClassSkill": true,
+          "pointCost": 1
+        },
+        {
+          "skillId": 16,
+          "label": "Conocimiento de conjuros",
+          "invested": 6,
+          "rankBefore": 0,
+          "rankAfter": 6,
+          "isClassSkill": true,
+          "pointCost": 6
+        },
+        {
+          "skillId": 18,
+          "label": "Saber (otros)",
+          "invested": 1,
+          "rankBefore": 0,
+          "rankAfter": 1,
+          "isClassSkill": true,
+          "pointCost": 1
+        },
+        {
+          "skillId": 23,
+          "label": "Engañar",
+          "invested": 3,
+          "rankBefore": 0,
+          "rankAfter": 3,
+          "isClassSkill": true,
+          "pointCost": 3
+        },
+        {
+          "skillId": 24,
+          "label": "Intimidar",
+          "invested": 3,
+          "rankBefore": 0,
+          "rankAfter": 3,
+          "isClassSkill": true,
+          "pointCost": 3
+        },
+        {
+          "skillId": 30,
+          "label": "Disfrazarse",
+          "invested": 1,
+          "rankBefore": 0,
+          "rankAfter": 1,
+          "isClassSkill": true,
+          "pointCost": 1
+        },
+        {
+          "skillId": 35,
+          "label": "Reunir información",
+          "invested": 3,
+          "rankBefore": 0,
+          "rankAfter": 3,
+          "isClassSkill": false,
+          "pointCost": 6
+        }
+      ],
+      "abilityIncrease": null,
+      "abilitiesAfterLevel": {
+        "FUE": 16,
+        "DES": 14,
+        "CON": 12,
+        "INT": 12,
+        "SAB": 8,
+        "CAR": 14
+      },
+      "featCountAtLevel": 2,
+      "skillRanksAfterLevel": {
+        "7": 1,
+        "16": 6,
+        "18": 1,
+        "23": 3,
+        "24": 3,
+        "30": 1,
+        "35": 3
+      }
+    },
+    {
+      "level": 4,
+      "classRow": 61,
+      "classLabel": "Paladín Oscuro",
+      "classLevel": 1,
+      "hitDie": 9,
+      "skillPointsGained": 4,
+      "skillPointsSpent": 0,
+      "skillPointsSpentFromAllocations": 0,
+      "skillPointsRemaining": 7,
+      "featsAdded": [
+        {
+          "featId": 32,
+          "label": "Competencia con escudo",
+          "selected": false
+        },
+        {
+          "featId": 472,
+          "label": "Castigar al bien",
+          "selected": false
+        },
+        {
+          "featId": 1169,
+          "label": "Competencia con arma marcial (espada corta)",
+          "selected": false
+        },
+        {
+          "featId": 1170,
+          "label": "Competencia con arma marcial (hacha arrojadiza)",
+          "selected": false
+        },
+        {
+          "featId": 1171,
+          "label": "Competencia con arma marcial (hacha de mano)",
+          "selected": false
+        },
+        {
+          "featId": 1172,
+          "label": "Competencia con arma marcial (kukri)",
+          "selected": false
+        },
+        {
+          "featId": 1173,
+          "label": "Competencia con arma marcial (martillo ligero)",
+          "selected": false
+        },
+        {
+          "featId": 1174,
+          "label": "Competencia con arma marcial (cimitarra)",
+          "selected": false
+        },
+        {
+          "featId": 1175,
+          "label": "Competencia con arma marcial (espada larga)",
+          "selected": false
+        },
+        {
+          "featId": 1176,
+          "label": "Competencia con arma marcial (estoque)",
+          "selected": false
+        },
+        {
+          "featId": 1177,
+          "label": "Competencia con arma marcial (hacha de batalla)",
+          "selected": false
+        },
+        {
+          "featId": 1178,
+          "label": "Competencia con arma marcial (mangual ligero)",
+          "selected": false
+        },
+        {
+          "featId": 1179,
+          "label": "Competencia con arma marcial (martillo de guerra)",
+          "selected": false
+        },
+        {
+          "featId": 1180,
+          "label": "Competencia con arma marcial (alabarda)",
+          "selected": false
+        },
+        {
+          "featId": 1182,
+          "label": "Competencia con arma marcial (gran hacha)",
+          "selected": false
+        },
+        {
+          "featId": 1183,
+          "label": "Competencia con arma marcial (guadaña)",
+          "selected": false
+        },
+        {
+          "featId": 1184,
+          "label": "Competencia con arma marcial (mangual pesado)",
+          "selected": false
+        },
+        {
+          "featId": 1185,
+          "label": "Competencia con arma marcial (arco corto)",
+          "selected": false
+        },
+        {
+          "featId": 1186,
+          "label": "Competencia con arma marcial (arco largo)",
+          "selected": false
+        },
+        {
+          "featId": 1187,
+          "label": "Competencia con arma marcial (tridente)",
+          "selected": false
+        },
+        {
+          "featId": 1188,
+          "label": "Competencia con arma marcial (pico ligero)",
+          "selected": false
+        },
+        {
+          "featId": 1189,
+          "label": "Competencia con arma marcial (pico pesado)",
+          "selected": false
+        },
+        {
+          "featId": 1192,
+          "label": "Competencia con arma marcial (alfanje)",
+          "selected": false
+        },
+        {
+          "featId": 1193,
+          "label": "Competencia con arma marcial (cachiporra)",
+          "selected": false
+        },
+        {
+          "featId": 1194,
+          "label": "Competencia con arma marcial (mazo)",
+          "selected": false
+        },
+        {
+          "featId": 1198,
+          "label": "Competencia con arma marcial (aguijada)",
+          "selected": false
+        },
+        {
+          "featId": 1206,
+          "label": "Competencia con armadura (intermedia)",
+          "selected": false
+        },
+        {
+          "featId": 1207,
+          "label": "Competencia con armadura (pesada)",
+          "selected": false
+        },
+        {
+          "featId": 1208,
+          "label": "Competencia con arma marcial (lanza de caballería)",
+          "selected": false
+        },
+        {
+          "featId": 1303,
+          "label": "Detectar el bien",
+          "selected": false
+        },
+        {
+          "featId": 1564,
+          "label": "Competencia con arma marcial (lanza de guerra)",
+          "selected": false
+        },
+        {
+          "featId": 1565,
+          "label": "Competencia con arma marcial (espadón enorme)",
+          "selected": false
+        },
+        {
+          "featId": 1566,
+          "label": "Competencia con arma marcial (mazo enorme)",
+          "selected": false
+        },
+        {
+          "featId": 1567,
+          "label": "Competencia con arma marcial (hacha enorme)",
+          "selected": false
+        }
+      ],
+      "skillsAdded": [],
+      "abilityIncrease": "INT",
+      "abilitiesAfterLevel": {
+        "FUE": 16,
+        "DES": 14,
+        "CON": 12,
+        "INT": 13,
+        "SAB": 8,
+        "CAR": 14
+      },
+      "featCountAtLevel": 34,
+      "skillRanksAfterLevel": {
+        "7": 1,
+        "16": 6,
+        "18": 1,
+        "23": 3,
+        "24": 3,
+        "30": 1,
+        "35": 3
+      }
+    },
+    {
+      "level": 5,
+      "classRow": 61,
+      "classLabel": "Paladín Oscuro",
+      "classLevel": 2,
+      "hitDie": 8,
+      "skillPointsGained": 4,
+      "skillPointsSpent": 0,
+      "skillPointsSpentFromAllocations": 0,
+      "skillPointsRemaining": 11,
+      "featsAdded": [
+        {
+          "featId": 299,
+          "label": "Imposición de manos",
+          "selected": false
+        },
+        {
+          "featId": 473,
+          "label": "Bendición oscura",
+          "selected": false
+        }
+      ],
+      "skillsAdded": [],
+      "abilityIncrease": null,
+      "abilitiesAfterLevel": {
+        "FUE": 16,
+        "DES": 14,
+        "CON": 12,
+        "INT": 13,
+        "SAB": 8,
+        "CAR": 14
+      },
+      "featCountAtLevel": 2,
+      "skillRanksAfterLevel": {
+        "7": 1,
+        "16": 6,
+        "18": 1,
+        "23": 3,
+        "24": 3,
+        "30": 1,
+        "35": 3
+      }
+    },
+    {
+      "level": 6,
+      "classRow": 61,
+      "classLabel": "Paladín Oscuro",
+      "classLevel": 3,
+      "hitDie": 8,
+      "skillPointsGained": 4,
+      "skillPointsSpent": 12,
+      "skillPointsSpentFromAllocations": 12,
+      "skillPointsRemaining": 3,
+      "featsAdded": [
+        {
+          "featId": 219,
+          "label": "Salud divina",
+          "selected": false
+        },
+        {
+          "featId": 1304,
+          "label": "Aura de desesperación",
+          "selected": false
+        },
+        {
+          "featId": 402,
+          "label": "Matón",
+          "selected": true
+        }
+      ],
+      "skillsAdded": [
+        {
+          "skillId": 5,
+          "label": "Esconderse",
+          "invested": 8,
+          "rankBefore": 0,
+          "rankAfter": 8,
+          "isClassSkill": true,
+          "pointCost": 8
+        },
+        {
+          "skillId": 8,
+          "label": "Moverse sigilosamente",
+          "invested": 3,
+          "rankBefore": 0,
+          "rankAfter": 3,
+          "isClassSkill": true,
+          "pointCost": 3
+        },
+        {
+          "skillId": 27,
+          "label": "Montar",
+          "invested": 1,
+          "rankBefore": 0,
+          "rankAfter": 1,
+          "isClassSkill": true,
+          "pointCost": 1
+        }
+      ],
+      "abilityIncrease": null,
+      "abilitiesAfterLevel": {
+        "FUE": 16,
+        "DES": 14,
+        "CON": 12,
+        "INT": 13,
+        "SAB": 8,
+        "CAR": 14
+      },
+      "featCountAtLevel": 3,
+      "skillRanksAfterLevel": {
+        "5": 8,
+        "7": 1,
+        "8": 3,
+        "16": 6,
+        "18": 1,
+        "23": 3,
+        "24": 3,
+        "27": 1,
+        "30": 1,
+        "35": 3
+      }
+    },
+    {
+      "level": 7,
+      "classRow": 57,
+      "classLabel": "Brujo",
+      "classLevel": 4,
+      "hitDie": 6,
+      "skillPointsGained": 4,
+      "skillPointsSpent": 0,
+      "skillPointsSpentFromAllocations": 0,
+      "skillPointsRemaining": 7,
+      "featsAdded": [
+        {
+          "featId": 1469,
+          "label": "Engañar Objeto",
+          "selected": false
+        }
+      ],
+      "skillsAdded": [],
+      "abilityIncrease": null,
+      "abilitiesAfterLevel": {
+        "FUE": 16,
+        "DES": 14,
+        "CON": 12,
+        "INT": 13,
+        "SAB": 8,
+        "CAR": 14
+      },
+      "featCountAtLevel": 1,
+      "skillRanksAfterLevel": {
+        "5": 8,
+        "7": 1,
+        "8": 3,
+        "16": 6,
+        "18": 1,
+        "23": 3,
+        "24": 3,
+        "27": 1,
+        "30": 1,
+        "35": 3
+      }
+    },
+    {
+      "level": 8,
+      "classRow": 57,
+      "classLabel": "Brujo",
+      "classLevel": 5,
+      "hitDie": 3,
+      "skillPointsGained": 5,
+      "skillPointsSpent": 9,
+      "skillPointsSpentFromAllocations": 9,
+      "skillPointsRemaining": 3,
+      "featsAdded": [],
+      "skillsAdded": [
+        {
+          "skillId": 16,
+          "label": "Conocimiento de conjuros",
+          "invested": 5,
+          "rankBefore": 6,
+          "rankAfter": 11,
+          "isClassSkill": true,
+          "pointCost": 5
+        },
+        {
+          "skillId": 19,
+          "label": "Usar objeto mágico",
+          "invested": 4,
+          "rankBefore": 0,
+          "rankAfter": 4,
+          "isClassSkill": true,
+          "pointCost": 4
+        }
+      ],
+      "abilityIncrease": "INT",
+      "abilitiesAfterLevel": {
+        "FUE": 16,
+        "DES": 14,
+        "CON": 12,
+        "INT": 14,
+        "SAB": 8,
+        "CAR": 14
+      },
+      "featCountAtLevel": 0,
+      "skillRanksAfterLevel": {
+        "5": 8,
+        "7": 1,
+        "8": 3,
+        "16": 11,
+        "18": 1,
+        "19": 4,
+        "23": 3,
+        "24": 3,
+        "27": 1,
+        "30": 1,
+        "35": 3
+      }
+    },
+    {
+      "level": 9,
+      "classRow": 61,
+      "classLabel": "Paladín Oscuro",
+      "classLevel": 4,
+      "hitDie": 6,
+      "skillPointsGained": 5,
+      "skillPointsSpent": 8,
+      "skillPointsSpentFromAllocations": 8,
+      "skillPointsRemaining": 0,
+      "featsAdded": [
+        {
+          "featId": 294,
+          "label": "Expulsar o reprender muertos vivientes",
+          "selected": false
+        },
+        {
+          "featId": 414,
+          "label": "Escudo divino",
+          "selected": true
+        }
+      ],
+      "skillsAdded": [
+        {
+          "skillId": 21,
+          "label": "Piruetas",
+          "invested": 4,
+          "rankBefore": 0,
+          "rankAfter": 4,
+          "isClassSkill": false,
+          "pointCost": 8
+        }
+      ],
+      "abilityIncrease": null,
+      "abilitiesAfterLevel": {
+        "FUE": 16,
+        "DES": 14,
+        "CON": 12,
+        "INT": 14,
+        "SAB": 8,
+        "CAR": 14
+      },
+      "featCountAtLevel": 2,
+      "skillRanksAfterLevel": {
+        "5": 8,
+        "7": 1,
+        "8": 3,
+        "16": 11,
+        "18": 1,
+        "19": 4,
+        "21": 4,
+        "23": 3,
+        "24": 3,
+        "27": 1,
+        "30": 1,
+        "35": 3
+      }
+    },
+    {
+      "level": 10,
+      "classRow": 57,
+      "classLabel": "Brujo",
+      "classLevel": 6,
+      "hitDie": 5,
+      "skillPointsGained": 5,
+      "skillPointsSpent": 5,
+      "skillPointsSpentFromAllocations": 5,
+      "skillPointsRemaining": 0,
+      "featsAdded": [],
+      "skillsAdded": [
+        {
+          "skillId": 16,
+          "label": "Conocimiento de conjuros",
+          "invested": 2,
+          "rankBefore": 11,
+          "rankAfter": 13,
+          "isClassSkill": true,
+          "pointCost": 2
+        },
+        {
+          "skillId": 19,
+          "label": "Usar objeto mágico",
+          "invested": 3,
+          "rankBefore": 4,
+          "rankAfter": 7,
+          "isClassSkill": true,
+          "pointCost": 3
+        }
+      ],
+      "abilityIncrease": null,
+      "abilitiesAfterLevel": {
+        "FUE": 16,
+        "DES": 14,
+        "CON": 12,
+        "INT": 14,
+        "SAB": 8,
+        "CAR": 14
+      },
+      "featCountAtLevel": 0,
+      "skillRanksAfterLevel": {
+        "5": 8,
+        "7": 1,
+        "8": 3,
+        "16": 13,
+        "18": 1,
+        "19": 7,
+        "21": 4,
+        "23": 3,
+        "24": 3,
+        "27": 1,
+        "30": 1,
+        "35": 3
+      }
+    },
+    {
+      "level": 11,
+      "classRow": 44,
+      "classLabel": "Ladrón Cofrade",
+      "classLevel": 1,
+      "hitDie": 4,
+      "skillPointsGained": 9,
+      "skillPointsSpent": 0,
+      "skillPointsSpentFromAllocations": 0,
+      "skillPointsRemaining": 9,
+      "featsAdded": [
+        {
+          "featId": 185,
+          "label": "Soltura con una habilidad (Diplomacia)",
+          "selected": false
+        },
+        {
+          "featId": 834,
+          "label": "Ataque furtivo (+1d6)",
+          "selected": false
+        },
+        {
+          "featId": 915,
+          "label": "Soltura con una habilidad (Engañar)",
+          "selected": false
+        },
+        {
+          "featId": 1232,
+          "label": "Soltura con una habilidad (Falsificar)",
+          "selected": false
+        }
+      ],
+      "skillsAdded": [],
+      "abilityIncrease": null,
+      "abilitiesAfterLevel": {
+        "FUE": 16,
+        "DES": 14,
+        "CON": 12,
+        "INT": 14,
+        "SAB": 8,
+        "CAR": 14
+      },
+      "featCountAtLevel": 4,
+      "skillRanksAfterLevel": {
+        "5": 8,
+        "7": 1,
+        "8": 3,
+        "16": 13,
+        "18": 1,
+        "19": 7,
+        "21": 4,
+        "23": 3,
+        "24": 3,
+        "27": 1,
+        "30": 1,
+        "35": 3
+      }
+    },
+    {
+      "level": 12,
+      "classRow": 44,
+      "classLabel": "Ladrón Cofrade",
+      "classLevel": 2,
+      "hitDie": 3,
+      "skillPointsGained": 9,
+      "skillPointsSpent": 0,
+      "skillPointsSpentFromAllocations": 0,
+      "skillPointsRemaining": 18,
+      "featsAdded": [
+        {
+          "featId": 195,
+          "label": "Esquiva asombrosa",
+          "selected": false
+        },
+        {
+          "featId": 1223,
+          "label": "Pericia en combate",
+          "selected": true
+        },
+        {
+          "featId": 1226,
+          "label": "Pericia en combate mejorada",
+          "selected": true
+        }
+      ],
+      "skillsAdded": [],
+      "abilityIncrease": "FUE",
+      "abilitiesAfterLevel": {
+        "FUE": 17,
+        "DES": 14,
+        "CON": 12,
+        "INT": 14,
+        "SAB": 8,
+        "CAR": 14
+      },
+      "featCountAtLevel": 3,
+      "skillRanksAfterLevel": {
+        "5": 8,
+        "7": 1,
+        "8": 3,
+        "16": 13,
+        "18": 1,
+        "19": 7,
+        "21": 4,
+        "23": 3,
+        "24": 3,
+        "27": 1,
+        "30": 1,
+        "35": 3
+      }
+    },
+    {
+      "level": 13,
+      "classRow": 44,
+      "classLabel": "Ladrón Cofrade",
+      "classLevel": 3,
+      "hitDie": 5,
+      "skillPointsGained": 9,
+      "skillPointsSpent": 0,
+      "skillPointsSpentFromAllocations": 0,
+      "skillPointsRemaining": 27,
+      "featsAdded": [
+        {
+          "featId": 835,
+          "label": "Ataque furtivo (+2d6)",
+          "selected": false
+        },
+        {
+          "featId": 1234,
+          "label": "Soltura con una habilidad (Reunir información)",
+          "selected": false
+        },
+        {
+          "featId": 1284,
+          "label": "Reputación +1",
+          "selected": false
+        }
+      ],
+      "skillsAdded": [],
+      "abilityIncrease": null,
+      "abilitiesAfterLevel": {
+        "FUE": 17,
+        "DES": 14,
+        "CON": 12,
+        "INT": 14,
+        "SAB": 8,
+        "CAR": 14
+      },
+      "featCountAtLevel": 3,
+      "skillRanksAfterLevel": {
+        "5": 8,
+        "7": 1,
+        "8": 3,
+        "16": 13,
+        "18": 1,
+        "19": 7,
+        "21": 4,
+        "23": 3,
+        "24": 3,
+        "27": 1,
+        "30": 1,
+        "35": 3
+      }
+    },
+    {
+      "level": 14,
+      "classRow": 44,
+      "classLabel": "Ladrón Cofrade",
+      "classLevel": 4,
+      "hitDie": 4,
+      "skillPointsGained": 9,
+      "skillPointsSpent": 32,
+      "skillPointsSpentFromAllocations": 32,
+      "skillPointsRemaining": 4,
+      "featsAdded": [
+        {
+          "featId": 1289,
+          "label": "Reputación +2",
+          "selected": false
+        },
+        {
+          "featId": 408,
+          "label": "Lucha a ciegas",
+          "selected": true
+        }
+      ],
+      "skillsAdded": [
+        {
+          "skillId": 6,
+          "label": "Escuchar",
+          "invested": 17,
+          "rankBefore": 0,
+          "rankAfter": 17,
+          "isClassSkill": true,
+          "pointCost": 17
+        },
+        {
+          "skillId": 15,
+          "label": "Poner trampas",
+          "invested": 1,
+          "rankBefore": 0,
+          "rankAfter": 1,
+          "isClassSkill": true,
+          "pointCost": 1
+        },
+        {
+          "skillId": 17,
+          "label": "Avistar",
+          "invested": 10,
+          "rankBefore": 0,
+          "rankAfter": 10,
+          "isClassSkill": true,
+          "pointCost": 10
+        },
+        {
+          "skillId": 21,
+          "label": "Piruetas",
+          "invested": 1,
+          "rankBefore": 4,
+          "rankAfter": 5,
+          "isClassSkill": false,
+          "pointCost": 2
+        },
+        {
+          "skillId": 34,
+          "label": "Hablar un idioma",
+          "invested": 1,
+          "rankBefore": 0,
+          "rankAfter": 1,
+          "isClassSkill": false,
+          "pointCost": 2
+        }
+      ],
+      "abilityIncrease": null,
+      "abilitiesAfterLevel": {
+        "FUE": 17,
+        "DES": 14,
+        "CON": 12,
+        "INT": 14,
+        "SAB": 8,
+        "CAR": 14
+      },
+      "featCountAtLevel": 2,
+      "skillRanksAfterLevel": {
+        "5": 8,
+        "6": 17,
+        "7": 1,
+        "8": 3,
+        "15": 1,
+        "16": 13,
+        "17": 10,
+        "18": 1,
+        "19": 7,
+        "21": 5,
+        "23": 3,
+        "24": 3,
+        "27": 1,
+        "30": 1,
+        "34": 1,
+        "35": 3
+      }
+    },
+    {
+      "level": 15,
+      "classRow": 57,
+      "classLabel": "Brujo",
+      "classLevel": 7,
+      "hitDie": 6,
+      "skillPointsGained": 5,
+      "skillPointsSpent": 7,
+      "skillPointsSpentFromAllocations": 7,
+      "skillPointsRemaining": 2,
+      "featsAdded": [
+        {
+          "featId": 332,
+          "label": "Reducción del daño 2",
+          "selected": false
+        },
+        {
+          "featId": 0,
+          "label": "Alerta",
+          "selected": true
+        }
+      ],
+      "skillsAdded": [
+        {
+          "skillId": 19,
+          "label": "Usar objeto mágico",
+          "invested": 7,
+          "rankBefore": 7,
+          "rankAfter": 14,
+          "isClassSkill": true,
+          "pointCost": 7
+        }
+      ],
+      "abilityIncrease": null,
+      "abilitiesAfterLevel": {
+        "FUE": 17,
+        "DES": 14,
+        "CON": 12,
+        "INT": 14,
+        "SAB": 8,
+        "CAR": 14
+      },
+      "featCountAtLevel": 2,
+      "skillRanksAfterLevel": {
+        "5": 8,
+        "6": 17,
+        "7": 1,
+        "8": 3,
+        "15": 1,
+        "16": 13,
+        "17": 10,
+        "18": 1,
+        "19": 14,
+        "21": 5,
+        "23": 3,
+        "24": 3,
+        "27": 1,
+        "30": 1,
+        "34": 1,
+        "35": 3
+      }
+    },
+    {
+      "level": 16,
+      "classRow": 44,
+      "classLabel": "Ladrón Cofrade",
+      "classLevel": 5,
+      "hitDie": 4,
+      "skillPointsGained": 9,
+      "skillPointsSpent": 11,
+      "skillPointsSpentFromAllocations": 11,
+      "skillPointsRemaining": 0,
+      "featsAdded": [
+        {
+          "featId": 836,
+          "label": "Ataque furtivo (+3d6)",
+          "selected": false
+        },
+        {
+          "featId": 1290,
+          "label": "Reputación +3",
+          "selected": false
+        },
+        {
+          "featId": 1327,
+          "label": "Esquiva asombrosa mejorada",
+          "selected": false
+        }
+      ],
+      "skillsAdded": [
+        {
+          "skillId": 6,
+          "label": "Escuchar",
+          "invested": 2,
+          "rankBefore": 17,
+          "rankAfter": 19,
+          "isClassSkill": true,
+          "pointCost": 2
+        },
+        {
+          "skillId": 17,
+          "label": "Avistar",
+          "invested": 9,
+          "rankBefore": 10,
+          "rankAfter": 19,
+          "isClassSkill": true,
+          "pointCost": 9
+        }
+      ],
+      "abilityIncrease": "FUE",
+      "abilitiesAfterLevel": {
+        "FUE": 18,
+        "DES": 14,
+        "CON": 12,
+        "INT": 14,
+        "SAB": 8,
+        "CAR": 14
+      },
+      "featCountAtLevel": 3,
+      "skillRanksAfterLevel": {
+        "5": 8,
+        "6": 19,
+        "7": 1,
+        "8": 3,
+        "15": 1,
+        "16": 13,
+        "17": 19,
+        "18": 1,
+        "19": 14,
+        "21": 5,
+        "23": 3,
+        "24": 3,
+        "27": 1,
+        "30": 1,
+        "34": 1,
+        "35": 3
+      }
+    }
+  ]
+}

@@ -53,7 +53,7 @@ describe('Phase 12.8-02 — prestige overrides regression snapshot (L2 Elfo Guer
       expect(kinds).toContain('feat');
     });
 
-    it('class:shadowdancer surfaces BAB + skill-rank + feat blockers (was BAB-only at UAT-2026-04-23)', () => {
+    it('class:shadowdancer mirrors the current Puerta skill and feat requirements', () => {
       const input = {
         classRow: {
           id: 'class:shadowdancer',
@@ -61,16 +61,40 @@ describe('Phase 12.8-02 — prestige overrides regression snapshot (L2 Elfo Guer
           decodedPrereqs: PRESTIGE_PREREQ_OVERRIDES['class:shadowdancer'],
         },
         ...L2_ELFO_GUERRERO_BAB_2,
+        bab: 0,
       };
       const result = reachableAtLevelN(input);
-      const kinds = result.blockers.map((b) => b.kind);
-      expect(kinds).toContain('skill-rank');
-      expect(kinds).toContain('feat');
-      const labels = result.blockers.map((b) => b.label);
-      expect(labels.some((l) => l.includes('Moverse sigilosamente'))).toBe(true);
-      expect(labels.some((l) => l.includes('Equilibrio'))).toBe(true);
-      expect(labels.some((l) => l.includes('Esquiva'))).toBe(true);
-      expect(labels.some((l) => l.includes('Movilidad'))).toBe(true);
+      expect(result.reachable).toBe(false);
+      expect(result.blockers).toEqual([
+        {
+          kind: 'skill-rank',
+          threshold: 10,
+          label: 'Requiere 10 rangos de Esconderse',
+        },
+        {
+          kind: 'skill-rank',
+          threshold: 8,
+          label: 'Requiere 8 rangos de Moverse sigilosamente',
+        },
+        {
+          kind: 'skill-rank',
+          threshold: 5,
+          label: 'Requiere 5 rangos de Interpretar',
+        },
+        {
+          kind: 'feat',
+          threshold: 'feat:dodge',
+          label: 'Requiere dote: Esquiva',
+        },
+        {
+          kind: 'feat',
+          threshold: 'feat:mobility',
+          label: 'Requiere dote: Movilidad',
+        },
+      ]);
+      expect(result.blockers.map((blocker) => blocker.label).join(' ')).not.toContain(
+        'Equilibrio',
+      );
     });
   });
 
