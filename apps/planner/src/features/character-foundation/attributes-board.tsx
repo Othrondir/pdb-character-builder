@@ -204,7 +204,7 @@ export function AttributesBoard() {
         </div>
       </div>
       <DetailPanel
-        title="Caracteristicas iniciales"
+        title="Características iniciales"
         body="Ajusta la base inicial respetando el presupuesto del servidor. Los modificadores se calculan automaticamente."
       >
         {!isBlockedForMissingCurve ? (

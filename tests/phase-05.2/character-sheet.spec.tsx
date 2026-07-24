@@ -137,7 +137,7 @@ describe('phase 05.2 character sheet', () => {
   it('shows empty state when no race is selected', () => {
     render(createElement(CharacterSheet));
 
-    expect(screen.getByText('La hoja aun esta vacia')).toBeInTheDocument();
+    expect(screen.getByText('La hoja aún está vacía')).toBeInTheDocument();
     expect(
       screen.getByText('Empieza seleccionando una raza para definir la base de tu personaje.'),
     ).toBeInTheDocument();

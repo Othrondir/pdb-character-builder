@@ -33,7 +33,7 @@ describe('planner shell structure', () => {
     render(createElement(PlannerShellFrame));
 
     expect(
-      screen.getByRole('navigation', { name: 'Creacion de personajes' }),
+      screen.getByRole('navigation', { name: 'Creación de personajes' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('main')).toBeInTheDocument();
     expect(

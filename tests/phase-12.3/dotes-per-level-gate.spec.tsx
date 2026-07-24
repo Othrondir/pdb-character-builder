@@ -310,7 +310,7 @@ describe('Phase 12.3-03 — per-level Dotes gate + slot prompt (UAT B3 + B4)', (
       // Old global copy must NOT be what we render in this per-level branch.
       expect(
         screen.queryByText(
-          /Completa una progresion valida en Construccion para seleccionar dotes por nivel\./i,
+          /Completa una progresión válida en Construcción para seleccionar dotes por nivel\./i,
         ),
       ).toBeNull();
     });

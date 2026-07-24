@@ -357,7 +357,7 @@ export function evaluateFeatPrerequisites(
   if (prereqs.minFortSave != null && prereqs.minFortSave > 0) {
     checks.push({
       type: 'fort-save',
-      label: 'Salvacion de Fortaleza',
+      label: 'Salvación de Fortaleza',
       met: buildState.fortitudeSave >= prereqs.minFortSave,
       required: `+${prereqs.minFortSave}`,
       current: `+${buildState.fortitudeSave}`,
@@ -368,7 +368,7 @@ export function evaluateFeatPrerequisites(
   if (prereqs.preReqEpic === true) {
     checks.push({
       type: 'epic',
-      label: 'Nivel epico',
+      label: 'Nivel épico',
       met: false,
       required: 'Nivel 21+',
       current: `Nivel ${buildState.characterLevel}`,
@@ -379,7 +379,7 @@ export function evaluateFeatPrerequisites(
   if (prereqs.maxLevel != null && prereqs.maxLevel > 0) {
     checks.push({
       type: 'max-level',
-      label: 'Nivel maximo',
+      label: 'Nivel máximo',
       met: buildState.characterLevel <= prereqs.maxLevel,
       required: `<= ${prereqs.maxLevel}`,
       current: String(buildState.characterLevel),

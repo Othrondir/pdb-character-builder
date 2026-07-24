@@ -26,7 +26,7 @@ describe('planner shell copy', () => {
     }
 
     expect(screen.getAllByText('Origen').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Progresion').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Progresión').length).toBeGreaterThan(0);
 
     expect(screen.getAllByText('Hoja de personaje').length).toBeGreaterThan(0);
   });

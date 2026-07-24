@@ -22,7 +22,7 @@ describe('planner shell layout', () => {
     render(createElement(PlannerShellFrame));
 
     expect(
-      screen.getByRole('navigation', { name: 'Creacion de personajes' }),
+      screen.getByRole('navigation', { name: 'Creación de personajes' }),
     ).toBeInTheDocument();
 
     expect(

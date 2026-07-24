@@ -24,10 +24,10 @@ describe('phase 05.2 stepper navigation', () => {
     });
   });
 
-  it('renders a nav landmark with aria-label "Creacion de personajes"', () => {
+  it('renders a nav landmark with aria-label "Creación de personajes"', () => {
     render(createElement(CreationStepper));
 
-    const nav = screen.getByRole('navigation', { name: 'Creacion de personajes' });
+    const nav = screen.getByRole('navigation', { name: 'Creación de personajes' });
     expect(nav).toBeInTheDocument();
   });
 
@@ -40,7 +40,7 @@ describe('phase 05.2 stepper navigation', () => {
   it('renders the PROGRESION heading text', () => {
     render(createElement(CreationStepper));
 
-    expect(screen.getByText('Progresion')).toBeInTheDocument();
+    expect(screen.getByText('Progresión')).toBeInTheDocument();
   });
 
   it('renders 3 origin step buttons with correct labels', () => {
@@ -79,9 +79,9 @@ describe('phase 05.2 stepper navigation', () => {
     render(createElement(CreationStepper));
 
     const card = screen.getByTestId('progression-unlock-card');
-    expect(card).toHaveTextContent('La progresion sigue bloqueada');
+    expect(card).toHaveTextContent('La progresión sigue bloqueada');
     expect(card).toHaveTextContent(
-      'Completa raza, alineamiento y atributos antes de abrir la progresion.',
+      'Completa raza, alineamiento y atributos antes de abrir la progresión.',
     );
     expect(card).not.toHaveTextContent('Elige una raza en Origen para empezar.');
     expect(

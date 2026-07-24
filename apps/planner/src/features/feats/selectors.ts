@@ -1135,7 +1135,7 @@ export function selectFeatBoardView(
 
   // 12.3-03 (UAT B3): gate the empty-state on the ACTIVE level's classId
   // rather than the global `some(l => l.classId !== null)` check. The global
-  // check surfaced "Completa una progresion valida" even when the user was
+  // check surfaced "Completa una progresión válida" even when the user was
   // sitting on a level with a valid class, and hid the per-level empty-state
   // when only some levels had classes set.
   if (classId === null) {

@@ -259,7 +259,11 @@ describe('phase 06 feat prerequisite evaluator', () => {
 
       const epicCheck = result.checks.find((c) => c.type === 'epic');
 
-      expect(epicCheck).toMatchObject({ met: false, required: 'Nivel 21+' });
+      expect(epicCheck).toMatchObject({
+        label: 'Nivel épico',
+        met: false,
+        required: 'Nivel 21+',
+      });
       expect(result.met).toBe(false);
     }
   });
@@ -276,7 +280,11 @@ describe('phase 06 feat prerequisite evaluator', () => {
 
     const maxCheckL1 = resultL1.checks.find((c) => c.type === 'max-level');
 
-    expect(maxCheckL1).toMatchObject({ met: true, required: '<= 1' });
+    expect(maxCheckL1).toMatchObject({
+      label: 'Nivel máximo',
+      met: true,
+      required: '<= 1',
+    });
 
     const resultL2 = evaluateFeatPrerequisites(
       feat,

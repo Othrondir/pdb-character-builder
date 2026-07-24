@@ -30,14 +30,14 @@ describe('Phase 12.2-04 — class-fixture prestige variant projection', () => {
     });
   });
 
-  it('projects Adepto Sombrio Arcano and Divino as separate rows', () => {
+  it('projects Adepto Sombrío Arcano and Divino as separate rows', () => {
     expect(getPhase04ClassRecord('class:shadowadept-arcane')).toMatchObject({
       id: 'class:shadowadept-arcane',
-      label: 'Adepto Sombrio (Arcano)',
+      label: 'Adepto Sombrío (Arcano)',
     });
     expect(getPhase04ClassRecord('class:shadowadept-divine')).toMatchObject({
       id: 'class:shadowadept-divine',
-      label: 'Adepto Sombrio (Divino)',
+      label: 'Adepto Sombrío (Divino)',
     });
   });
 

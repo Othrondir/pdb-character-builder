@@ -306,6 +306,9 @@ function projectCompiledClassCatalog(catalog: ClassCatalog): ClassCatalog {
   const projected = catalog.classes.map((entry) => ({
     ...entry,
     id: getPlannerClassIdForCompiledClass(entry),
+    // The source dataset keeps this legacy spelling for variant matching.
+    // Normalize only the planner-facing projection.
+    label: entry.label.replace('Adepto Sombrio', 'Adepto Sombrío'),
   }));
 
   return {
