@@ -37,6 +37,7 @@ const BASIC_SUBRACE_PARENT_RACE_IDS = [
   'race:elfo-solar',
   'race:elf',
   'race:elfo-silvano',
+  'race:dwarf',
   'race:enano-dorado',
   'race:draconido',
   'race:halfling',
@@ -126,6 +127,22 @@ describe('quick 260605-d4e / 260606-f6g — curated basic-race subraces', () => 
 
     expect(options.subraces.map((subrace) => subrace.id)).toEqual(
       expect.arrayContaining([...HUMAN_SUBRACE_IDS]),
+    );
+  });
+
+  it('shows the five applicable subraces after selecting Enano Escudo', () => {
+    const options = selectOriginOptions(
+      createFoundationState({ raceId: 'race:dwarf' as CanonicalId }),
+    );
+
+    expect(options.subraces.map((subrace) => subrace.id)).toEqual(
+      expect.arrayContaining([
+        'subrace:dwarf-liche',
+        'subrace:dwarf-licantropo',
+        'subrace:dwarf-umbra',
+        'subrace:dwarf-vampiro',
+        'subrace:dwarf-engendro',
+      ]),
     );
   });
 

@@ -106,4 +106,22 @@ describe('quick 260606-e5f / 260606-f6g / 260606-k1m — grouped origin race pic
     expect(screen.getByText(/CA natural: \+5/)).toBeInTheDocument();
     expect(screen.getByText(/\+2 Inteligencia/)).toBeInTheDocument();
   });
+
+  it('shows the applicable subraces after selecting Enano Escudo', () => {
+    render(createElement(OriginBoard, { activeStep: 'race' }));
+
+    fireEvent.click(screen.getByRole('option', { name: 'Enano Escudo' }));
+
+    for (const subraceLabel of [
+      'Liche',
+      'Licántropo',
+      'Umbra',
+      'Vampiro',
+      'Engendro',
+    ]) {
+      expect(
+        screen.getByRole('option', { name: subraceLabel }),
+      ).toBeInTheDocument();
+    }
+  });
 });
