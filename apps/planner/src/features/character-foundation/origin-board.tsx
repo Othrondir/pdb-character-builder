@@ -46,6 +46,8 @@ const RACE_IDS_WITH_SUBRACES = new Set<string>(
   phase03FoundationFixture.subraces.map((subrace) => subrace.parentRaceId),
 );
 
+const STANDALONE_BASIC_RACE_IDS = new Set<string>(['race:tumulario']);
+
 function getOriginRaceGroupKey(sourceRow: number): OriginRaceGroupKey {
   if (sourceRow >= 240) return 'major';
   if (sourceRow >= 220) return 'intermediate';
@@ -64,7 +66,8 @@ function groupOriginRaceItems(items: OptionItem[]): OriginRaceGroup[] {
   for (const item of items) {
     const sourceRow = RACE_SOURCE_ROWS_BY_ID.get(item.id as CanonicalId);
     const groupKey =
-      RACE_IDS_WITH_SUBRACES.has(item.id)
+      RACE_IDS_WITH_SUBRACES.has(item.id) ||
+      STANDALONE_BASIC_RACE_IDS.has(item.id)
         ? 'basic'
         : sourceRow === undefined
           ? 'minor'

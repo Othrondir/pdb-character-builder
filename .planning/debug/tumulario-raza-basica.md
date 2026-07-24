@@ -38,3 +38,14 @@ con sus propias reglas.
   que siga aplicándose sin depender de una subraza ficticia.
 - La cobertura comprueba que existe una sola raza Tumulario, que no tiene
   variantes de subraza y que recibe su bonificador racial de habilidad.
+
+## Seguimiento: agrupación visual
+
+La primera corrección eliminó las variantes de subraza, pero el selector
+clasifica por `sourceRow` toda raza sin subrazas hijas. Como Tumulario ocupa la
+fila 162, terminó bajo «Subrazas menores» en vez de «Razas básicas». Falta una
+clasificación explícita para las razas básicas independientes.
+
+Se añadió `race:tumulario` a la clasificación explícita de razas básicas
+independientes. La prueba del selector confirma que Tumulario aparece bajo
+«Razas básicas» y no bajo «Subrazas menores».

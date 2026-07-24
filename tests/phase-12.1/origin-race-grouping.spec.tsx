@@ -45,8 +45,14 @@ describe('quick 260606-e5f / 260606-f6g / 260606-k1m — grouped origin race pic
       within(basic).getByRole('option', { name: 'Humano' }),
     ).toBeInTheDocument();
     expect(
+      within(basic).getByRole('option', { name: 'Tumulario' }),
+    ).toBeInTheDocument();
+    expect(
       within(minor).getByRole('option', { name: 'Aasimar' }),
     ).toBeInTheDocument();
+    expect(
+      within(minor).queryByRole('option', { name: 'Tumulario' }),
+    ).not.toBeInTheDocument();
     expect(
       within(minor).getByRole('option', { name: 'Duergar' }),
     ).toBeInTheDocument();
