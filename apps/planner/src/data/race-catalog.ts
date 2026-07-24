@@ -180,6 +180,9 @@ const RACE_SKILL_BONUSES_BY_ID: Record<string, PlannerSkillBonuses> = {
     'skill:esconderse': 4,
     'skill:moversesigilosamente': 2,
   },
+  'race:tumulario': {
+    'skill:moversesigilosamente': 8,
+  },
   'race:yuanti': {
     'skill:disfrazarse': 5,
   },
@@ -288,21 +291,6 @@ const CURATED_SUBRACE_TEMPLATES: CuratedSubraceTemplate[] = [
       'skill:buscar': 2,
     },
     sourceRow: 900002,
-  },
-  {
-    abilityAdjustments: {
-      ...ZERO_ABILITY_ADJUSTMENTS,
-      dex: 2,
-    },
-    description:
-      'Tumulario\n\nAjustes: +2 Destreza.\nHabilidades: +8 Moverse sigilosamente.',
-    humanId: 'subrace:tumulario',
-    key: 'tumulario',
-    label: 'Tumulario',
-    skillBonuses: {
-      'skill:moversesigilosamente': 8,
-    },
-    sourceRow: 900003,
   },
   {
     abilityAdjustments: {

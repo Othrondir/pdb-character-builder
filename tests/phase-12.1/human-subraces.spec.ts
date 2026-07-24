@@ -17,7 +17,6 @@ import type { CharacterFoundationStoreState } from '@planner/features/character-
 const HUMAN_SUBRACE_IDS = [
   'subrace:liche',
   'subrace:licantropo',
-  'subrace:tumulario',
   'subrace:umbra',
   'subrace:vampiro',
   'subrace:engendro-vampirico',
@@ -26,7 +25,6 @@ const HUMAN_SUBRACE_IDS = [
 const HUMAN_SUBRACE_LABELS = [
   'Liche',
   'Licántropo',
-  'Tumulario',
   'Umbra',
   'Vampiro',
   'Engendro',
@@ -97,7 +95,7 @@ describe('quick 260605-d4e / 260606-f6g — curated basic-race subraces', () => 
     );
   });
 
-  it('adds all six curated subrace labels under each applicable parent race', () => {
+  it('adds all five curated subrace labels under each applicable parent race', () => {
     for (const raceId of BASIC_SUBRACE_PARENT_RACE_IDS) {
       const subraces = plannerRaceCatalog.subraces.filter(
         (subrace) => subrace.parentRaceId === raceId,
@@ -121,7 +119,7 @@ describe('quick 260605-d4e / 260606-f6g — curated basic-race subraces', () => 
     }
   });
 
-  it('shows the six curated subraces after selecting Humano', () => {
+  it('shows the five curated subraces after selecting Humano', () => {
     const options = selectOriginOptions(
       createFoundationState({ raceId: 'race:human' as CanonicalId }),
     );
@@ -146,12 +144,33 @@ describe('quick 260605-d4e / 260606-f6g — curated basic-race subraces', () => 
         'subrace:elfo-lythari',
         'subrace:elf-liche',
         'subrace:elf-licantropo',
-        'subrace:elf-tumulario',
         'subrace:elf-umbra',
         'subrace:elf-vampiro',
         'subrace:elf-engendro',
       ]),
     );
+  });
+
+  it('keeps Tumulario as one standalone basic race with no subrace variants', () => {
+    const tumularios = plannerRaceCatalog.races.filter(
+      (race) => race.id === 'race:tumulario',
+    );
+    const tumularioSubraces = plannerRaceCatalog.subraces.filter(
+      (subrace) =>
+        subrace.id.includes('tumulario') || subrace.label === 'Tumulario',
+    );
+    const options = selectOriginOptions(
+      createFoundationState({ raceId: 'race:tumulario' as CanonicalId }),
+    );
+
+    expect(tumularios).toHaveLength(1);
+    expect(tumularios[0]).toMatchObject({
+      abilityAdjustments: { dex: 2 },
+      favoredClass: 'class:rogue',
+      label: 'Tumulario',
+    });
+    expect(tumularioSubraces).toEqual([]);
+    expect(options.subraces).toEqual([]);
   });
 
   it('adds Elfo Lythari as a curated Elfo subrace without invented ability modifiers', () => {

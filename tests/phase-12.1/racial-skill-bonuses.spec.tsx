@@ -69,6 +69,18 @@ describe('quick 260606-i9j — racial and subrace skill bonuses', () => {
     expect(listen?.currentTotal).toBe(10);
   });
 
+  it('applies the standalone Tumulario racial stealth bonus', () => {
+    setupL1Rogue('race:tumulario' as CanonicalId);
+
+    const moveSilently = getSkillRow('skill:moversesigilosamente');
+
+    expect(moveSilently).toMatchObject({
+      currentRank: 0,
+      currentTotal: 8,
+      racialBonus: 8,
+    });
+  });
+
   it('renders the racial bonus in the total without adding an inline marker', () => {
     setupL1Rogue('race:human' as CanonicalId, 'subrace:engendro-vampirico' as CanonicalId);
 
