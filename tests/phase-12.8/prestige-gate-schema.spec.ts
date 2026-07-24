@@ -19,6 +19,43 @@ function baseInput(overrides: Partial<PrestigeGateInput> = {}): PrestigeGateInpu
 }
 
 describe('Phase 12.8-02 — new evaluator branches', () => {
+  describe('minArcaneCasterLevel', () => {
+    it('distinguishes caster level from the highest spell level', () => {
+      const input = baseInput({
+        classRow: {
+          id: 'class:bribon-arcano',
+          isBase: false,
+          decodedPrereqs: { minArcaneCasterLevel: 5 },
+        },
+        highestArcaneCasterLevel: 5,
+        highestArcaneSpellLevel: 2,
+      });
+      const result = reachableAtLevelN(input);
+      expect(result.reachable).toBe(true);
+      expect(
+        result.blockers.find((b) => b.kind === 'arcane-caster-level'),
+      ).toBeUndefined();
+    });
+
+    it('blocks an arcane caster below level 5', () => {
+      const input = baseInput({
+        classRow: {
+          id: 'class:bribon-arcano',
+          isBase: false,
+          decodedPrereqs: { minArcaneCasterLevel: 5 },
+        },
+        highestArcaneCasterLevel: 4,
+        highestArcaneSpellLevel: 2,
+      });
+      const result = reachableAtLevelN(input);
+      expect(result.blockers).toContainEqual({
+        kind: 'arcane-caster-level',
+        threshold: 5,
+        label: 'Requiere nivel de lanzador arcano 5',
+      });
+    });
+  });
+
   describe('minArcaneSpellLevel', () => {
     it('blocks when highestArcaneSpellLevel is undefined', () => {
       const input = baseInput({

@@ -196,6 +196,7 @@ export const shellCopyEs = {
       // Phase 12.8-02 (D-08) — UI-layer contract for the six new evaluator
       // branches. Helper functions in prestige-gate.ts emit these strings
       // inline; these keys stay as the Spanish-first grep anchor (LANG-01).
+      arcaneCasterLevel: 'Requiere nivel de lanzador arcano {N}',
       arcaneSpellLevelSingular: 'Requiere lanzar 1 nivel de conjuro arcano',
       arcaneSpellLevelPlural: 'Requiere lanzar conjuros arcanos de nivel {N}',
       spellLevelSingular: 'Requiere lanzar 1 nivel de conjuro',

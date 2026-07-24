@@ -169,6 +169,27 @@ describe('Quick-260422-g7s — ClassPicker prestige reachability cabled to build
     );
   });
 
+  it('Bardo 5 cumple el nivel de lanzador 5 del Bribón Arcano aunque solo lance esfera 2', () => {
+    setupActiveLevelAfterClassLevels('class:bard' as CanonicalId, 5);
+    render(createElement(ClassPicker));
+
+    const row = document.querySelector('[data-class-id="class:bribon-arcano"]');
+    expect(row, 'Bribón Arcano row must exist at L6').not.toBeNull();
+
+    const casterRequirement = Array.from(
+      row?.querySelectorAll<HTMLElement>('[data-requirement-status]') ?? [],
+    ).find((requirement) =>
+      requirement.textContent?.includes('nivel de lanzador arcano 5'),
+    );
+    expect(casterRequirement).toBeDefined();
+    expect(casterRequirement?.getAttribute('data-requirement-status')).toBe(
+      'met',
+    );
+    expect(row?.textContent ?? '').not.toContain(
+      'conjuros arcanos de nivel 5',
+    );
+  });
+
   it('Tanarukk con Mago 4: Caballero Arcano sigue bloqueado por nivel de clase', () => {
     setupActiveLevelAfterClassLevels(
       'class:wizard' as CanonicalId,

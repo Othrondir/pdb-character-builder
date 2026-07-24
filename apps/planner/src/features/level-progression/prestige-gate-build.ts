@@ -23,6 +23,8 @@ export interface PrestigeGateBuildState {
   bab: number;
   classLevels: Record<string, number>;
   featIds: Set<string>;
+  /** Highest class-derived caster level among arcane spellcasting classes. */
+  highestArcaneCasterLevel: number;
   /**
    * Phase 12.8-02 — renamed from `highestArcaneClassLevel` to match the
    * rules-engine evaluator input (`PrestigeGateInput.highestArcaneSpellLevel`).
@@ -340,6 +342,20 @@ function computeHighestSpellLevel(
   return highest;
 }
 
+function computeHighestArcaneCasterLevel(
+  classLevels: Record<string, number>,
+): number {
+  let highest = 0;
+
+  for (const [classId, classLevel] of Object.entries(classLevels)) {
+    if (ARCANE_SPELLCASTER_IDS.has(classId as CanonicalId)) {
+      highest = Math.max(highest, classLevel);
+    }
+  }
+
+  return highest;
+}
+
 export function buildPrestigeGateBuildState(
   progressionState: LevelProgressionStoreState,
   foundationState: CharacterFoundationStoreState,
@@ -361,6 +377,7 @@ export function buildPrestigeGateBuildState(
     bab: computeTotalBab(classLevels, compiledClassCatalog),
     classLevels,
     featIds,
+    highestArcaneCasterLevel: computeHighestArcaneCasterLevel(classLevels),
     // Phase 12.8-02 — use the arcane SPELL-level progression (1-9) not the
     // raw CLASS level. `minArcaneSpellLevel: 3` on pale-master means "can
     // cast L3 arcane spells", which for Wizard lands at wizard L5, not

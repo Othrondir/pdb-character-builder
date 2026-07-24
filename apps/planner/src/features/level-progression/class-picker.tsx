@@ -16,7 +16,8 @@
  * `prestige-prereq-data.ts` (`getPrestigeDecodedPrereqs`) — keeps the
  * rules-engine gate framework-agnostic per CLAUDE.md "Prescriptive Shape".
  * Runtime build state (bab / featIds / classLevels / skillRanks /
- * abilityScores / raceId / highestArcaneSpellLevel / highestSpellLevel) is
+ * abilityScores / raceId / highestArcaneCasterLevel /
+ * highestArcaneSpellLevel / highestSpellLevel) is
  * derived once per render via `buildPrestigeGateBuildState` and forwarded
  * to every row. Prestige classes without an override still fail-closed to
  * `Requisitos en revisión` (branch 3 of `reachableAtLevelN`).
@@ -141,6 +142,10 @@ function arcaneSpellLevelLabel(amount: number): string {
     : `Requiere lanzar conjuros arcanos de nivel ${amount}`;
 }
 
+function arcaneCasterLevelLabel(amount: number): string {
+  return `Requiere nivel de lanzador arcano ${amount}`;
+}
+
 function spellLevelLabel(amount: number): string {
   return amount === 1
     ? 'Requiere lanzar 1 nivel de conjuro'
@@ -240,6 +245,17 @@ function buildPrestigeRequirementViews(
       label: arcaneSpellLevelLabel(prereqs.minArcaneSpellLevel),
       met: gateBuildState.highestArcaneSpellLevel >= prereqs.minArcaneSpellLevel,
       valueLabel: `${gateBuildState.highestArcaneSpellLevel}/${prereqs.minArcaneSpellLevel}`,
+    });
+  }
+
+  if (prereqs.minArcaneCasterLevel !== undefined) {
+    addRequirement(requirements, {
+      key: `${classRow.id}:arcane-caster`,
+      label: arcaneCasterLevelLabel(prereqs.minArcaneCasterLevel),
+      met:
+        gateBuildState.highestArcaneCasterLevel >=
+        prereqs.minArcaneCasterLevel,
+      valueLabel: `${gateBuildState.highestArcaneCasterLevel}/${prereqs.minArcaneCasterLevel}`,
     });
   }
 
@@ -432,6 +448,8 @@ function ClassPickerRow({
     skillRanks: effectiveGateBuildState.skillRanks,
     featIds: effectiveGateBuildState.featIds,
     classLevels: effectiveGateBuildState.classLevels,
+    highestArcaneCasterLevel:
+      effectiveGateBuildState.highestArcaneCasterLevel,
     highestArcaneSpellLevel: effectiveGateBuildState.highestArcaneSpellLevel,
     highestSpellLevel: effectiveGateBuildState.highestSpellLevel,
     enriched: classRow.decodedPrereqs !== undefined,

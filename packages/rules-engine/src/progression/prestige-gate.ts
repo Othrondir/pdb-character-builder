@@ -45,6 +45,7 @@ export interface ClassPrereqInput {
     requiredFeats?: ReadonlyArray<{ featId: string; featName: string }>;
     minClassLevel?: { classId: string; amount: number; className: string };
     /** Phase 12.8-02 (D-08, UAT-2026-04-23 F5) — new evaluator branches. */
+    minArcaneCasterLevel?: number;
     minArcaneSpellLevel?: number;
     minSpellLevel?: number;
     excludedClassIds?: ReadonlyArray<{ classId: string; className: string }>;
@@ -67,6 +68,7 @@ export type BlockerKind =
   | 'class-level'
   | 'l1'
   | 'unvetted'
+  | 'arcane-caster-level'
   | 'arcane-spell-level'
   | 'spell-level'
   | 'excluded-class'
@@ -97,6 +99,8 @@ export interface PrestigeGateInput {
   classLevels: Record<string, number>;
   /** false → prestige row lacks decoded prereqs → fail-closed to 'Requisitos en revisión'. */
   enriched: boolean;
+  /** Highest caster level among the character's arcane spellcasting classes. */
+  highestArcaneCasterLevel?: number;
   /**
    * Phase 12.8-02 (D-08) — highest arcane spell level the character can cast.
    * Feeds `minArcaneSpellLevel` evaluator branch. Optional because Phase 07.2
@@ -156,6 +160,10 @@ function arcaneSpellLevelLabel(n: number): string {
   return n === 1
     ? 'Requiere lanzar 1 nivel de conjuro arcano'
     : `Requiere lanzar conjuros arcanos de nivel ${n}`;
+}
+
+function arcaneCasterLevelLabel(n: number): string {
+  return `Requiere nivel de lanzador arcano ${n}`;
 }
 
 function spellLevelLabel(n: number): string {
@@ -283,6 +291,17 @@ export function reachableAtLevelN(input: PrestigeGateInput): PrestigeGateResult 
   }
 
   // Phase 12.8-02 (D-08, UAT-2026-04-23 F5) — new evaluator branches.
+  if (p.minArcaneCasterLevel !== undefined) {
+    const casterLevel = input.highestArcaneCasterLevel ?? 0;
+    if (casterLevel < p.minArcaneCasterLevel) {
+      blockers.push({
+        kind: 'arcane-caster-level',
+        threshold: p.minArcaneCasterLevel,
+        label: arcaneCasterLevelLabel(p.minArcaneCasterLevel),
+      });
+    }
+  }
+
   if (p.minArcaneSpellLevel !== undefined) {
     const arcaneLevel = input.highestArcaneSpellLevel ?? 0;
     if (arcaneLevel < p.minArcaneSpellLevel) {

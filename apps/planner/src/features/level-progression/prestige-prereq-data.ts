@@ -329,7 +329,7 @@ export const PRESTIGE_PREREQ_OVERRIDES: Partial<
     ],
   },
   'class:bribon-arcano': {
-    minArcaneSpellLevel: 5,
+    minArcaneCasterLevel: 5,
     minSkillRanks: [
       skill('skill:descifrarescritura', 6, 'Descifrar escritura'),
       skill('skill:escapismo', 6, 'Escapismo'),
