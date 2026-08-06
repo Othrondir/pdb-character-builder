@@ -84,6 +84,7 @@ LABEL	Name	Description	Icon	ALLCLASSESCANUSE	PREREQFEAT1	PREREQFEAT2	OrReqFeat0	
 5	MonsterFeat	550	551	****	0	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	0	99
 6	FirstLevelOnly	560	561	****	1	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	0	1
 7	CraftWand	570	571	****	1	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	0	4
+8	DivineMight	580	581	****	0	0	6	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	0	1
 `;
 
 const MINIMAL_SKILLS_2DA = `2DA V2.0
@@ -101,6 +102,7 @@ FeatLabel	FeatIndex	List	GrantedOnLevel	OnMenu
 1	Cleave	1	2	-1	1
 2	WeaponFocus	2	1	-1	1
 3	ImprovedCritical	3	1	-1	1
+4	DivineMight	8	0	-1	1
 `;
 
 const MINIMAL_CLS_FEAT_WIZ = `2DA V2.0
@@ -131,6 +133,8 @@ describe('assembleFeatCatalog (unit)', () => {
     561: 'Tipo de dote: General\nPrerrequisito: Esta dote solo se puede escoger a 1er. nivel.\nDetalles: fixture',
     570: 'Fabricar varita',
     571: 'Tipo de dote: Creación de objetos\nPrerrequisito: Lanzador de conjuros de nivel 5+.\nDetalles: fixture',
+    580: 'Poder divino',
+    581: 'Tipo de dote: General\nPrerrequisito: Ataque poderoso y Expulsar muertos vivientes.\nDetalles: fixture',
   });
   const customTlk = mockTlkTable({});
   const resolver = new TlkResolver(baseTlk, customTlk);
@@ -140,7 +144,7 @@ describe('assembleFeatCatalog (unit)', () => {
     ['class:wizard', { sourceRow: 1, featTableRef: 'CLS_FEAT_WIZ' }],
   ]);
 
-  it('filters to player-available feats (ALLCLASSESCANUSE or in class list)', () => {
+  it('filters to player-available feats (global, class-pool, or selectable restricted general)', () => {
     const resources: Record<string, string> = {
       feat: MINIMAL_FEAT_2DA,
       skills: MINIMAL_SKILLS_2DA,
@@ -155,12 +159,14 @@ describe('assembleFeatCatalog (unit)', () => {
     const ids = result.catalog.feats.map((f) => f.id);
     // PowerAttack, Cleave, SkillFocus_Lore: ALLCLASSESCANUSE=1
     // WeaponFocus, ImprovedCritical: in cls_feat_fight List > 0
+    // DivineMight: restricted general in cls_feat_fight List=0/OnMenu=1
     // MonsterFeat: excluded (ALLCLASSESCANUSE=0, not in any class list)
     expect(ids).toContain('feat:powerattack');
     expect(ids).toContain('feat:cleave');
     expect(ids).toContain('feat:weaponfocus');
     expect(ids).toContain('feat:improvedcritical');
     expect(ids).toContain('feat:skillfocus-lore');
+    expect(ids).toContain('feat:divinemight');
     expect(ids).not.toContain('feat:monsterfeat');
   });
 
@@ -244,7 +250,7 @@ describe('assembleFeatCatalog (unit)', () => {
     // Fighter should have 4 entries
     const fighterFeats = result.catalog.classFeatLists['class:fighter'];
     expect(fighterFeats).toBeDefined();
-    expect(fighterFeats.length).toBe(4);
+    expect(fighterFeats.length).toBe(5);
 
     // Check one entry: PowerAttack List=2 (class+general)
     const pa = fighterFeats.find((e) => e.featId === 'feat:powerattack');

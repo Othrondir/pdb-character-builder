@@ -48,6 +48,24 @@ describe('phase 06 Puerta de Baldur custom feats (FEAT-04)', () => {
     expect(errors.length).toBeLessThan(totalEntries * 0.02);
   });
 
+  it('has no selectable class-restricted general feat orphaned from the master catalog', () => {
+    const featIdSet = new Set(compiledFeatCatalog.feats.map((feat) => feat.id));
+    const orphanedSelectableEntries = Object.entries(
+      compiledFeatCatalog.classFeatLists,
+    ).flatMap(([classId, entries]) =>
+      entries
+        .filter(
+          (entry) =>
+            entry.list === 0 &&
+            entry.onMenu &&
+            !featIdSet.has(entry.featId),
+        )
+        .map((entry) => `${classId}: ${entry.featId}`),
+    );
+
+    expect(orphanedSelectableEntries).toEqual([]);
+  });
+
   it('contains custom Puerta class entries beyond base NWN1 classes', () => {
     const classIds = Object.keys(compiledFeatCatalog.classFeatLists);
 

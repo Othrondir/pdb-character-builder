@@ -5,8 +5,9 @@
  * data from 20+ columns, builds class feat lists from all cls_feat_* tables,
  * and produces a validated FeatCatalog payload.
  *
- * Per D-08: Filters to player-available feats (ALLCLASSESCANUSE=1 or
- * present in at least one cls_feat_* table with List > 0).
+ * Per D-08: Filters to player-available feats (ALLCLASSESCANUSE=1, present
+ * in a class pool with List > 0, or exposed as a restricted general feat by
+ * a List=0/OnMenu=1 class-list row).
  * Per D-13: Includes everything parseable; logs warnings for missing TLK
  * entries but does not exclude them.
  *
@@ -231,7 +232,7 @@ export function assembleFeatCatalog(
   //    (needed to determine which feats are player-relevant)
   // -------------------------------------------------------------------------
   const classFeatLists: Record<string, ClassFeatEntry[]> = {};
-  /** Set of feat row indices that appear in any cls_feat_* table with List > 0 */
+  /** Feat rows exposed to players by at least one cls_feat_* table. */
   const featsInClassLists = new Set<number>();
   /** Temporary map: we'll resolve feat IDs after building the feat row->ID map */
   const rawClassFeatEntries: Array<{
@@ -272,7 +273,11 @@ export function assembleFeatCatalog(
         onMenu,
       });
 
-      if (list > 0) {
+      // List=0/OnMenu=1 is a class-restricted general feat, not an internal
+      // row. The rules engine uses the same shape in
+      // isSelectableGeneralFeatEntry(); omitting it here creates dangling
+      // class-list references that the picker can never render.
+      if (list > 0 || (list === 0 && onMenu)) {
         featsInClassLists.add(featIndex);
       }
     }
@@ -320,7 +325,7 @@ export function assembleFeatCatalog(
     const allClassesCanUse = row.ALLCLASSESCANUSE === '1';
 
     // D-08: Filter to player-available feats
-    // Include if ALLCLASSESCANUSE=1 OR the feat appears in a cls_feat_* list > 0
+    // Include global feats and every feat exposed to players by a class list.
     if (!allClassesCanUse && !featsInClassLists.has(rowIndex)) {
       continue;
     }

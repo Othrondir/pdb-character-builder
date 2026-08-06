@@ -226,6 +226,121 @@ describe('phase 06 feat slot determination', () => {
 });
 
 describe('phase 06 feat eligibility filtering', () => {
+  it.each([
+    { classId: 'class:cleric', classLevel: 1, ownsTurnUndead: false },
+    { classId: 'class:paladin', classLevel: 4, ownsTurnUndead: false },
+    { classId: 'class:teurgo', classLevel: 1, ownsTurnUndead: true },
+    { classId: 'class:almapredilecta', classLevel: 1, ownsTurnUndead: true },
+    { classId: 'class:paladin-antiguos', classLevel: 4, ownsTurnUndead: false },
+    { classId: 'class:paladin-oscuro', classLevel: 4, ownsTurnUndead: false },
+    { classId: 'class:paladin-vengador', classLevel: 4, ownsTurnUndead: false },
+  ] as const)(
+    'offers Poder divino and Escudo divino to an authorized $classId build with their prerequisites',
+    ({ classId, classLevel, ownsTurnUndead }) => {
+      const result = getEligibleFeats(
+        createBuildState({
+          abilityScores: {
+            str: 13,
+            dex: 10,
+            con: 10,
+            int: 10,
+            wis: 10,
+            cha: 13,
+          },
+          bab: classLevel,
+          characterLevel: 6,
+          classLevels: { [classId]: classLevel },
+          selectedFeatIds: new Set([
+            'feat:ataquepoderoso',
+            ...(ownsTurnUndead ? ['feat:turnundead'] : []),
+          ]),
+          activeClassIdAtLevel: classId,
+        }),
+        classId,
+        classLevel,
+        compiledFeatCatalog,
+        compiledClassCatalog,
+      );
+      const ids = new Set(result.generalFeats.map((feat) => feat.id));
+
+      expect(ids.has('feat:divinemight')).toBe(true);
+      expect(ids.has('feat:divineshield')).toBe(true);
+    },
+  );
+
+  it('does not expose restricted divine feats to an unauthorized class even when prerequisites are owned', () => {
+    const result = getEligibleFeats(
+      createBuildState({
+        abilityScores: {
+          str: 13,
+          dex: 10,
+          con: 10,
+          int: 10,
+          wis: 10,
+          cha: 13,
+        },
+        bab: 6,
+        characterLevel: 6,
+        classLevels: { 'class:fighter': 6 },
+        selectedFeatIds: new Set([
+          'feat:ataquepoderoso',
+          'feat:turnundead',
+        ]),
+        activeClassIdAtLevel: 'class:fighter',
+      }),
+      'class:fighter',
+      6,
+      compiledFeatCatalog,
+      compiledClassCatalog,
+    );
+    const ids = new Set(result.generalFeats.map((feat) => feat.id));
+
+    expect(ids.has('feat:divinemight')).toBe(false);
+    expect(ids.has('feat:divineshield')).toBe(false);
+  });
+
+  it.each([
+    {
+      classLevel: 3,
+      selectedFeatIds: new Set(['feat:ataquepoderoso']),
+      missing: 'Expulsar muertos vivientes',
+    },
+    {
+      classLevel: 4,
+      selectedFeatIds: new Set<string>(),
+      missing: 'Ataque poderoso',
+    },
+  ])('keeps divine feats blocked while $missing is missing', ({
+    classLevel,
+    selectedFeatIds,
+  }) => {
+    const result = getEligibleFeats(
+      createBuildState({
+        abilityScores: {
+          str: 13,
+          dex: 10,
+          con: 10,
+          int: 10,
+          wis: 10,
+          cha: 13,
+        },
+        bab: classLevel,
+        characterLevel: classLevel,
+        classLevels: { 'class:paladin': classLevel },
+        selectedFeatIds,
+        activeClassIdAtLevel: 'class:paladin',
+      }),
+      'class:paladin',
+      classLevel,
+      compiledFeatCatalog,
+      compiledClassCatalog,
+    );
+    const ids = new Set(result.generalFeats.map((feat) => feat.id));
+
+    expect(ids.has('feat:divinemight')).toBe(false);
+    expect(ids.has('feat:divineshield')).toBe(false);
+  });
+
   it('includes feats with no prerequisites in eligible list', () => {
     const result = getEligibleFeats(
       createBuildState({
