@@ -3,6 +3,7 @@ coverage/
 dist/
 .idea/
 .tmp/
+*.log
 *.sln
 NWN UI Mock/
 .claude/settings.local.json
