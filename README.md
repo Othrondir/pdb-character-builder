@@ -1,5 +1,6 @@
-# Planificador de Fichas para Puerta de Baldur (NWN 1 EE) 
-https://puertadebaldur.com
+# Planificador de Fichas para Puerta de Baldur (NWN 1 EE)
+
+[Puerta de Baldur](https://puertadebaldur.com)
 
 Pequeño proyecto hecho en ratos libres con ayuda de Claude, Codex y Caveman.
 
@@ -18,13 +19,16 @@ La referencia de flujo es NWN2DB, pero la identidad visual y el enfoque están a
 Funcionalmente, la web está pensada para acompañar la creación de una ficha paso a paso:
 
 1. **Origen del personaje**
-   - Selección de raza.
+   - Selección de raza y subraza.
    - Selección de alineamiento.
-   - Reparto de atributos iniciales.
+   - Selección de la clase inicial.
+   - Reparto de atributos iniciales mediante el *point-buy* de NWN1.
+   - Aplicación automática de los mínimos de atributo exigidos por la clase.
 
 2. **Progresión por niveles**
    - Edición de la build del nivel 1 al 20.
    - Selección de clase por nivel.
+   - Aumentos de característica en los niveles correspondientes.
    - Selección de habilidades por nivel.
    - Selección de dotes por nivel.
 
@@ -58,64 +62,78 @@ La web no parsea assets crudos del juego en el navegador. En runtime solo consum
 
 ## Estado actual
 
-El proyecto sigue en desarrollo, existen muchos errores.
+El planificador es funcional y sigue en desarrollo. Actualmente permite crear
+personajes de nivel 1 a 20, validar las decisiones principales de raza, clase,
+atributos, habilidades y dotes, y guardar o compartir la build completa.
 
-El objetivo es:
+El alcance actual no incluye selección de deidad, dominios ni conjuros. La
+deidad se gestiona mediante scripts del servidor y la interfaz de magia fue
+retirada del producto actual. Tampoco existe backend, cuenta de usuario o
+sincronización en la nube: el guardado es local y las builds se transportan
+mediante JSON o URL.
 
-- construir personajes por niveles,
-- validar restricciones importantes del servidor,
-- mantener una interfaz en español,
-- y preparar builds que se puedan revisar y compartir.
+Los datos que usa el navegador son catálogos TypeScript ya compilados. Los
+assets originales de NWN y el `nwsync` local solo se leen durante la extracción
+y no se publican con la web.
 
 ## Stack
 
-- Node.js
-- pnpm
-- TypeScript
-- React
-- Vite
-- Zustand
-- Zod
-- Dexie
-- Vitest
+- Node.js 24.x y pnpm 10.x.
+- TypeScript 5.9, React 19 y Vite 8.
+- TanStack Router para rutas compatibles con GitHub Pages.
+- Zustand para estado y Zod para validación de fronteras.
+- Dexie para persistencia local y `fflate` para URLs compartidas.
+- Vitest y Playwright para pruebas.
+- `better-sqlite3` y `fzstd` en el extractor de datos.
 
 ## Desarrollo local
 
-Instalación:
+Requisitos: Node.js 24.x y pnpm 10.x.
+
+Instalación reproducible:
 
 ```bash
-corepack pnpm install
+pnpm install --frozen-lockfile
 ```
 
 Modo desarrollo:
 
 ```bash
-corepack pnpm dev:planner
+pnpm dev:planner
 ```
 
 Build de producción:
 
 ```bash
-corepack pnpm build:planner
+pnpm build:planner
 ```
 
-Tests:
+Comprobación de tipos y tests unitarios/integración:
 
 ```bash
-corepack pnpm test
+pnpm typecheck
+pnpm test
 ```
 
-Integraciones del extractor con datos reales de NWN/Puerta:
+Tests de navegador:
+
+```bash
+pnpm test:e2e
+```
+
+Extracción de catálogos con datos reales de NWN/Puerta:
 
 ```bash
 NWN_NWSYNC_DIR="/ruta/a/Neverwinter Nights/nwsync" \
 NWN_BASE_GAME_DIR="/ruta/a/Neverwinter Nights" \
-corepack pnpm test
+pnpm extract
 ```
 
 También se pueden fijar rutas más concretas con `NWN_NWSYNC_META_DB`,
 `NWN_NWSYNC_DATA_DB`, `NWN_BASE_GAME_KEY`, `NWN_BASE_GAME_BIF_2DA` y
-`NWN_BASE_GAME_TLK`. Estos datos no se versionan en el repo.
+`NWN_BASE_GAME_TLK`. El extractor regenera los catálogos de
+`apps/planner/src/data/` y su informe; los assets crudos y las rutas locales no
+se incluyen en esos resultados.
 
 ## Idea del proyecto
 
