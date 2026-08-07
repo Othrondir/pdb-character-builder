@@ -33,7 +33,6 @@
 import { useCharacterFoundationStore } from '@planner/features/character-foundation/store';
 import { useFeatStore } from '@planner/features/feats/store';
 import { useSkillStore } from '@planner/features/skills/store';
-import { usePlannerShellStore } from '@planner/state/planner-shell';
 import { shellCopyEs } from '@planner/lib/copy/es';
 
 import { AbilityIncreaseControl } from './ability-increase-control';

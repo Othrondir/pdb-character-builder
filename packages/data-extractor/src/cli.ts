@@ -35,7 +35,7 @@ import { BaseGameReader } from './readers/base-game-reader';
 import { TlkResolver } from './readers/tlk-resolver';
 import { parseTwoDa } from './parsers/two-da-parser';
 import { ExtractionLog } from './logging/extraction-log';
-import { emitTypescriptCatalog, writeTypescriptCatalog, type EmitOptions } from './emitters/ts-emitter';
+import { emitTypescriptCatalog, writeTypescriptCatalog } from './emitters/ts-emitter';
 
 // Assemblers
 import { assembleClassCatalog } from './assemblers/class-assembler';

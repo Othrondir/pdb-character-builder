@@ -31,7 +31,6 @@ export const validationEvidenceSchema = z.object({
 
 export type ValidationEvidence = z.infer<typeof validationEvidenceSchema>;
 
-const VALIDATION_STATUSES = ['legal', 'illegal', 'blocked'] as const satisfies readonly ValidationStatus[];
 const BLOCK_KINDS = [
   'unsupported',
   'conflict',

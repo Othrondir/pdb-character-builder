@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { existsSync } from 'node:fs';
 
 import { assembleClassCatalog } from '@data-extractor/assemblers/class-assembler';
@@ -7,7 +7,6 @@ import { assembleSkillCatalog } from '@data-extractor/assemblers/skill-assembler
 import { assembleDeityData } from '@data-extractor/assemblers/deity-assembler';
 import { TlkResolver } from '@data-extractor/readers/tlk-resolver';
 import { NwsyncReader } from '@data-extractor/readers/nwsync-reader';
-import { parseTwoDa } from '@data-extractor/parsers/two-da-parser';
 import type { TlkTable } from '@data-extractor/parsers/tlk-parser';
 import type { BaseGameReader } from '@data-extractor/readers/base-game-reader';
 import {
@@ -17,7 +16,6 @@ import {
   BASE_GAME_KEY,
   BASE_GAME_DIR,
   BASE_GAME_TLK,
-  RESTYPE_2DA,
 } from '@data-extractor/config';
 import { classCatalogSchema } from '@data-extractor/contracts/class-catalog';
 import { raceCatalogSchema } from '@data-extractor/contracts/race-catalog';

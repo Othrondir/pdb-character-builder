@@ -1,4 +1,3 @@
-import type { CanonicalId } from '../contracts/canonical-id';
 import {
   type ValidationOutcome,
   resolveValidationOutcome,

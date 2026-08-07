@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
 import { datasetIdSchema } from './dataset-manifest';
-import { canonicalIdRegex } from '../../../rules-engine/src/contracts/canonical-id';
 
 const ABILITY_KEYS = ['str', 'dex', 'con', 'int', 'wis', 'cha'] as const;
 const BAB_PROGRESSIONS = ['low', 'medium', 'high'] as const;

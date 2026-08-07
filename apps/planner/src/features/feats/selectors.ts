@@ -50,13 +50,6 @@ import {
 // Constants
 // ---------------------------------------------------------------------------
 
-const STATUS_ORDER: Record<FeatEvaluationStatus, number> = {
-  illegal: 0,
-  blocked: 1,
-  legal: 2,
-  pending: 3,
-};
-
 /**
  * UAT-2026-04-24 E3 — drop extractor artifacts that are not player-facing
  * feats. Covers three distinct classes of noise rows that appeared in the
@@ -1522,11 +1515,6 @@ export function selectFeatSheetTabView(
       progressionState.levels.find((r) => r.level === levelRecord.level) ??
       null;
     const classId = progressionRecord?.classId ?? null;
-    const classLevelInClass = getClassLevelInClass(
-      progressionState,
-      levelRecord.level,
-      classId,
-    );
     const buildState = computeBuildStateAtLevel(
       levelRecord.level,
       foundationState,
@@ -1597,7 +1585,7 @@ export function selectFeatSheetTabView(
     }
 
     // Add selected general feat
-    for (const [index, generalFeatId] of getGeneralFeatIds(levelRecord).entries()) {
+    for (const generalFeatId of getGeneralFeatIds(levelRecord)) {
       const feat = compiledFeatCatalog.feats.find(
         (f) => f.id === generalFeatId,
       );

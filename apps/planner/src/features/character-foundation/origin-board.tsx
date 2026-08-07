@@ -5,7 +5,6 @@ import { OptionList, type OptionItem } from '@planner/components/ui/option-list'
 import { DetailPanel } from '@planner/components/ui/detail-panel';
 import { ActionBar } from '@planner/components/ui/action-bar';
 import {
-  selectFoundationSummary,
   selectFoundationValidation,
   selectOriginOptions,
 } from '@planner/features/character-foundation/selectors';

@@ -29,16 +29,6 @@ import { compiledSkillCatalog } from './compiled-skill-catalog';
 import { createSkillLevelInputs } from './skill-inputs';
 import type { SkillStoreState } from './store';
 
-const CATEGORY_LABELS: Record<string, string> = {
-  athletic: 'Atletismo y movilidad',
-  discipline: 'Disciplina y control',
-  lore: 'Conocimiento',
-  perception: 'Percepción',
-  social: 'Interacción',
-  stealth: 'Sigilo',
-  utility: 'Utilidad',
-};
-
 export interface SkillRailEntryView {
   active: boolean;
   classId: CanonicalId | null;

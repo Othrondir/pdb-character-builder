@@ -3,8 +3,6 @@ import { z } from 'zod';
 import { datasetIdSchema } from './dataset-manifest';
 import { canonicalIdRegex } from '../../../rules-engine/src/contracts/canonical-id';
 
-const SPELL_LEVEL_INDICES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
-
 /**
  * Spell slots gained per caster level. Each row represents one caster level
  * and the number of spell slots available at each spell level (0-9).
