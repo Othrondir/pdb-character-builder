@@ -5,7 +5,8 @@ dist/
 .tmp/
 *.sln
 NWN UI Mock/
+.claude/settings.local.json
+.claude/worktrees/
 # Phase 12.8-01 — Playwright runtime output
 test-results/
 playwright-report/
-
