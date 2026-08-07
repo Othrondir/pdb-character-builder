@@ -1,6 +1,6 @@
 import { shellCopyEs } from '@planner/lib/copy/es';
 
-export type OriginStep = 'race' | 'alignment' | 'attributes';
+export type OriginStep = 'race' | 'alignment' | 'class' | 'attributes';
 export type LevelSubStep = 'class' | 'skills' | 'feats';
 export type SheetTab = 'stats' | 'skills' | 'feats';
 
@@ -22,6 +22,7 @@ export interface SheetTabDefinition {
 export const originSteps: readonly OriginStepDefinition[] = [
   { id: 'race', label: shellCopyEs.stepper.originSteps.race },
   { id: 'alignment', label: shellCopyEs.stepper.originSteps.alignment },
+  { id: 'class', label: shellCopyEs.stepper.originSteps.class },
   { id: 'attributes', label: shellCopyEs.stepper.originSteps.attributes },
 ] as const;
 

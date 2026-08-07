@@ -27,6 +27,9 @@ describe('phase 03 origin flow', () => {
 
     expect(content.indexOf('Raza')).toBeLessThan(content.indexOf('Alineamiento'));
     expect(content.indexOf('Alineamiento')).toBeLessThan(
+      content.indexOf('Clase'),
+    );
+    expect(content.indexOf('Clase')).toBeLessThan(
       content.indexOf('Atributos'),
     );
     expect(content).not.toContain('Deidad');

@@ -1,6 +1,7 @@
 import { usePlannerShellStore } from '@planner/state/planner-shell';
 import { OriginBoard } from '@planner/features/character-foundation/origin-board';
 import { AttributesBoard } from '@planner/features/character-foundation/attributes-board';
+import { InitialClassBoard } from '@planner/features/character-foundation/initial-class-board';
 import { BuildProgressionBoard } from '@planner/features/level-progression/build-progression-board';
 import { SkillBoard } from '@planner/features/skills/skill-board';
 import { FeatBoard } from '@planner/features/feats/feat-board';
@@ -29,6 +30,9 @@ export function CenterContent() {
   }
   if (activeOriginStep === 'attributes') {
     return <AttributesBoard />;
+  }
+  if (activeOriginStep === 'class') {
+    return <InitialClassBoard />;
   }
 
   // Level sub-steps

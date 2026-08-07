@@ -43,13 +43,14 @@ describe('phase 05.2 stepper navigation', () => {
     expect(screen.getByText('Progresión')).toBeInTheDocument();
   });
 
-  it('renders 3 origin step buttons with correct labels', () => {
+  it('renders 4 origin step buttons with correct labels', () => {
     render(createElement(CreationStepper));
 
     expect(screen.getByRole('button', { name: /^Raza$/ })).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: /^Alineamiento$/ }),
     ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Clase$/ })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Atributos$/ })).toBeInTheDocument();
   });
 
@@ -81,7 +82,7 @@ describe('phase 05.2 stepper navigation', () => {
     const card = screen.getByTestId('progression-unlock-card');
     expect(card).toHaveTextContent('La progresión sigue bloqueada');
     expect(card).toHaveTextContent(
-      'Completa raza, alineamiento y atributos antes de abrir la progresión.',
+      'Completa raza, alineamiento, clase inicial y atributos antes de abrir la progresión.',
     );
     expect(card).not.toHaveTextContent('Elige una raza en Origen para empezar.');
     expect(
@@ -92,6 +93,7 @@ describe('phase 05.2 stepper navigation', () => {
   it('keeps progression sub-step buttons visible once origin and attributes unlock progression', () => {
     useCharacterFoundationStore.getState().setRace('race:human');
     useCharacterFoundationStore.getState().setAlignment('alignment:true-neutral');
+    useLevelProgressionStore.getState().setLevelClassId(1, 'class:fighter');
     usePlannerShellStore.setState({
       activeOriginStep: 'attributes',
       activeLevelSubStep: null,
@@ -110,7 +112,7 @@ describe('phase 05.2 stepper navigation', () => {
     expect(document.querySelector('[data-substep="feats"]')).toBeInTheDocument();
   });
 
-  it('keeps progression sub-step buttons visible after progression starts even without an expanded level', () => {
+  it('keeps progression blocked when a class exists without a valid origin', () => {
     useLevelProgressionStore.getState().setLevelClassId(1, 'class:fighter');
     usePlannerShellStore.setState({
       activeOriginStep: 'race',
@@ -121,10 +123,10 @@ describe('phase 05.2 stepper navigation', () => {
 
     render(createElement(CreationStepper));
 
-    expect(screen.queryByTestId('progression-unlock-card')).toBeNull();
-    expect(document.querySelector('[data-substep="class"]')).toBeInTheDocument();
-    expect(document.querySelector('[data-substep="skills"]')).toBeInTheDocument();
-    expect(document.querySelector('[data-substep="feats"]')).toBeInTheDocument();
+    expect(screen.getByTestId('progression-unlock-card')).toBeInTheDocument();
+    expect(document.querySelector('[data-substep="class"]')).toBeNull();
+    expect(document.querySelector('[data-substep="skills"]')).toBeNull();
+    expect(document.querySelector('[data-substep="feats"]')).toBeNull();
   });
 
   it('routes the helper CTA to the next blocked origin step', () => {

@@ -19,7 +19,9 @@ export interface AbilityBudgetRules {
 export interface CalculateAbilityBudgetSnapshotInput {
   attributeRules: AbilityBudgetRules | null;
   baseAttributes: Record<string, number>;
+  minimumBaseScores?: Record<string, number>;
   originReady: boolean;
+  startingClassReady?: boolean;
 }
 
 export interface AbilityBudgetSnapshot {
@@ -151,6 +153,7 @@ export function calculateAbilityBudgetSnapshot(
   const issues: ValidationOutcome[] = [];
   const spentPoints = Object.entries(input.baseAttributes).reduce(
     (total, [key, value]) => {
+      const classMinimum = input.minimumBaseScores?.[key];
       if (
         value < attributeRules.minimum ||
         value > attributeRules.maximum ||
@@ -159,6 +162,18 @@ export function calculateAbilityBudgetSnapshot(
         issues.push(
           resolveValidationOutcome({
             affectedIds: [`rule:ability-${key}`],
+            hasConflict: false,
+            hasMissingEvidence: false,
+            passesRule: false,
+            ruleKnown: true,
+          }),
+        );
+      }
+
+      if (classMinimum !== undefined && value < classMinimum) {
+        issues.push(
+          resolveValidationOutcome({
+            affectedIds: [`rule:starting-class-ability-${key}`],
             hasConflict: false,
             hasMissingEvidence: false,
             passesRule: false,
@@ -177,6 +192,19 @@ export function calculateAbilityBudgetSnapshot(
     issues.push(
       resolveValidationOutcome({
         affectedIds: ['rule:origin-incomplete'],
+        blockKind: 'missing-source',
+        hasConflict: false,
+        hasMissingEvidence: true,
+        passesRule: false,
+        ruleKnown: true,
+      }),
+    );
+  }
+
+  if (input.startingClassReady === false) {
+    issues.push(
+      resolveValidationOutcome({
+        affectedIds: ['rule:starting-class-missing'],
         blockKind: 'missing-source',
         hasConflict: false,
         hasMissingEvidence: true,

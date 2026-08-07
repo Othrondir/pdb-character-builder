@@ -70,7 +70,7 @@ describe('phase 05.2 stepper states', () => {
 
     render(createElement(CreationStepper));
 
-    expect(screen.getByRole('button', { name: 'Clase' })).toBeInTheDocument();
+    expect(document.querySelector('[data-substep="class"]')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Habilidades' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Dotes' })).toBeInTheDocument();
   });

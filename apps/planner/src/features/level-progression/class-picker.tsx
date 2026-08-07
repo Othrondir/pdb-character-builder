@@ -31,9 +31,11 @@ import {
 } from '@rules-engine/progression/prestige-gate';
 
 import { shellCopyEs } from '@planner/lib/copy/es';
+import { selectStartingClassAbilityMinimum } from '@planner/features/character-foundation/selectors';
 import { useCharacterFoundationStore } from '@planner/features/character-foundation/store';
 import { useFeatStore } from '@planner/features/feats/store';
 import { useSkillStore } from '@planner/features/skills/store';
+import { usePlannerShellStore } from '@planner/state/planner-shell';
 
 import { selectClassOptionsForLevel, type ClassOptionView } from './selectors';
 import { getPhase04ClassRecord } from './class-fixture';
@@ -338,17 +340,27 @@ function buildEffectiveGateStateForClass(
 }
 
 interface ClassPickerProps {
+  baseOnly?: boolean;
   level?: ProgressionLevel;
   onSelectComplete?: () => void;
+  selectionDestination?: 'attributes' | 'skills';
 }
 
-export function ClassPicker({ level, onSelectComplete }: ClassPickerProps) {
+export function ClassPicker({
+  baseOnly = false,
+  level,
+  onSelectComplete,
+  selectionDestination = 'skills',
+}: ClassPickerProps) {
   const progressionState = useLevelProgressionStore();
   const foundationState = useCharacterFoundationStore();
   const featState = useFeatStore();
   const skillState = useSkillStore();
   const setLevelClassId = useLevelProgressionStore(
     (state) => state.setLevelClassId,
+  );
+  const setActiveOriginStep = usePlannerShellStore(
+    (state) => state.setActiveOriginStep,
   );
 
   const activeLevel = (level ?? progressionState.activeLevel) as ProgressionLevel;
@@ -370,6 +382,33 @@ export function ClassPicker({ level, onSelectComplete }: ClassPickerProps) {
   const baseHeadingId = 'class-picker__basic';
   const prestigeHeadingId = 'class-picker__prestige';
 
+  function handleSelect(classId: CanonicalId) {
+    setLevelClassId(activeLevel, classId);
+
+    if (activeLevel === 1) {
+      const minimum = selectStartingClassAbilityMinimum(
+        classId,
+        foundationState.racialModifiers,
+      );
+      if (
+        minimum &&
+        foundationState.baseAttributes[minimum.ability] < minimum.minimumBaseScore
+      ) {
+        foundationState.setBaseAttribute(
+          minimum.ability,
+          minimum.minimumBaseScore,
+        );
+      }
+    }
+
+    onSelectComplete?.();
+    if (selectionDestination === 'attributes') {
+      setActiveOriginStep('attributes');
+      return;
+    }
+    openPlannerLevel(activeLevel, 'skills');
+  }
+
   return (
     <section className="class-picker">
       <section aria-labelledby={baseHeadingId}>
@@ -382,36 +421,30 @@ export function ClassPicker({ level, onSelectComplete }: ClassPickerProps) {
               key={option.id}
               gateBuildState={gateBuildState}
               level={activeLevel}
-              onSelect={(classId) => {
-                onSelectComplete?.();
-                setLevelClassId(activeLevel, classId);
-                openPlannerLevel(activeLevel, 'skills');
-              }}
+              onSelect={handleSelect}
               option={option}
             />
           ))}
         </ul>
       </section>
-      <section aria-labelledby={prestigeHeadingId}>
-        <h3 id={prestigeHeadingId} className="class-picker__section-heading">
-          {shellCopyEs.progression.classSectionPrestige}
-        </h3>
-        <ul className="class-picker__list">
-          {prestigeOptions.map((option) => (
-            <ClassPickerRow
-              key={option.id}
-              gateBuildState={gateBuildState}
-              level={activeLevel}
-              onSelect={(classId) => {
-                onSelectComplete?.();
-                setLevelClassId(activeLevel, classId);
-                openPlannerLevel(activeLevel, 'skills');
-              }}
-              option={option}
-            />
-          ))}
-        </ul>
-      </section>
+      {!baseOnly ? (
+        <section aria-labelledby={prestigeHeadingId}>
+          <h3 id={prestigeHeadingId} className="class-picker__section-heading">
+            {shellCopyEs.progression.classSectionPrestige}
+          </h3>
+          <ul className="class-picker__list">
+            {prestigeOptions.map((option) => (
+              <ClassPickerRow
+                key={option.id}
+                gateBuildState={gateBuildState}
+                level={activeLevel}
+                onSelect={handleSelect}
+                option={option}
+              />
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </section>
   );
 }

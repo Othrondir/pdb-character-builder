@@ -171,12 +171,15 @@ export const shellCopyEs = {
       `Curva punto-compra no disponible para ${raceLabel}`,
     pointBuyMissingBody:
       'El servidor aún no tiene una curva de coste publicada para esta raza. Cambia de raza para seguir o contacta con el DM.',
+    classMinimum: (score: number) => `Mínimo de clase: ${score}`,
   },
   progression: {
     abilityHeading: 'Aumento de característica',
     abilityHelper:
       'Este nivel concede un aumento de característica que se reflejará en Atributos.',
     classSectionHeading: 'Clase del nivel',
+    startingClassHelper:
+      'La clase inicial se elige antes de repartir características. Las clases lanzadoras reservan automáticamente el mínimo de su característica de lanzamiento.',
     // Phase 12.4-06 — class-picker two-section render (SPEC R1 / D-01).
     classSectionBase: 'Clases básicas',
     classSectionPrestige: 'Clases de prestigio',
@@ -417,6 +420,7 @@ export const shellCopyEs = {
     originSteps: {
       race: 'Raza',
       alignment: 'Alineamiento',
+      class: 'Clase',
       attributes: 'Atributos',
     },
     levelSubSteps: {
@@ -482,7 +486,7 @@ export const shellCopyEs = {
     errorState: 'Selección no permitida: revisa los requisitos marcados y corrige el paso anterior.',
     progressionUnlock: {
       heading: 'La progresión sigue bloqueada',
-      intro: 'Completa raza, alineamiento y atributos antes de abrir la progresión.',
+      intro: 'Completa raza, alineamiento, clase inicial y atributos antes de abrir la progresión.',
       goToStep: 'Ir a {step}',
     },
     resetOriginLabel: 'Reiniciar origen',
@@ -502,7 +506,7 @@ export const shellCopyEs = {
       race: 'Selecciona la raza de tu personaje',
       alignment: 'Selecciona el alineamiento del personaje',
       attributes: 'Ajusta las características iniciales',
-      class: 'Selecciona la clase del nivel',
+      class: 'Selecciona la clase inicial',
       skills: 'Distribuir puntos de habilidad',
       feats: 'Selecciona las dotes del nivel',
     },

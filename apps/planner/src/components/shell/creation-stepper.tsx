@@ -7,6 +7,7 @@ import {
 } from '@planner/features/character-foundation/selectors';
 import { phase03FoundationFixture } from '@planner/features/character-foundation/foundation-fixture';
 import { useLevelProgressionStore } from '@planner/features/level-progression/store';
+import { phase04ClassFixture } from '@planner/features/level-progression/class-fixture';
 import { usePlannerShellStore } from '@planner/state/planner-shell';
 import { NwnFrame } from '@planner/components/ui/nwn-frame';
 import { NwnButton } from '@planner/components/ui/nwn-button';
@@ -45,6 +46,9 @@ function useOriginStepStatus(
   const baseAttributes = useCharacterFoundationStore(
     (state) => state.baseAttributes,
   );
+  const startingClassId = useLevelProgressionStore(
+    (state) => state.levels[0]?.classId ?? null,
+  );
   // Reference `baseAttributes` so the narrow subscription is not elided by
   // bundlers. The Atributos branch reads the full snapshot below via
   // `getState()`, but the reactive hook must track this field to re-render
@@ -79,8 +83,20 @@ function useOriginStepStatus(
       // UAT-2026-04-20 G1 — raceId committed, user can move into alignment.
       return { status: 'ready', summary: undefined };
     }
-    case 'attributes': {
+    case 'class': {
       if (alignmentId === null) {
+        return { status: 'pending', summary: undefined };
+      }
+      if (startingClassId !== null) {
+        const classLabel = phase04ClassFixture.classes.find(
+          (candidate) => candidate.id === startingClassId,
+        )?.label;
+        return { status: 'complete', summary: classLabel };
+      }
+      return { status: 'ready', summary: undefined };
+    }
+    case 'attributes': {
+      if (alignmentId === null || startingClassId === null) {
         return { status: 'pending', summary: undefined };
       }
       // Read the full foundation snapshot non-reactively; reactivity is
@@ -88,7 +104,10 @@ function useOriginStepStatus(
       // subscriptions above, which cover every field the helpers consume.
       const foundationState = useCharacterFoundationStore.getState();
       const originReady = selectOriginReadyForAbilities(foundationState);
-      const budgetSnapshot = selectAttributeBudgetSnapshot(foundationState);
+      const budgetSnapshot = selectAttributeBudgetSnapshot(
+        foundationState,
+        startingClassId,
+      );
       if (originReady && budgetSnapshot.status === 'legal') {
         return { status: 'complete', summary: shellCopyEs.stepper.originSteps.attributes };
       }
@@ -104,6 +123,9 @@ function ProgressionUnlockCard() {
   const baseAttributes = useCharacterFoundationStore(
     (state) => state.baseAttributes,
   );
+  const startingClassId = useLevelProgressionStore(
+    (state) => state.levels[0]?.classId ?? null,
+  );
   const setActiveOriginStep = usePlannerShellStore((state) => state.setActiveOriginStep);
   // Keep the card reactive to point-buy edits without widening the selector
   // surface beyond the fields the helper text depends on.
@@ -116,6 +138,12 @@ function ProgressionUnlockCard() {
   let targetStep: OriginStep = 'race';
   if (raceId !== null && alignmentId === null) {
     targetStep = 'alignment';
+  } else if (
+    raceId !== null &&
+    alignmentId !== null &&
+    startingClassId === null
+  ) {
+    targetStep = 'class';
   } else if (raceId !== null && alignmentId !== null) {
     targetStep = 'attributes';
   }
@@ -144,8 +172,8 @@ export function CreationStepper() {
   const activeView = usePlannerShellStore((state) => state.activeView);
   const setActiveView = usePlannerShellStore((state) => state.setActiveView);
   const activeLevel = useLevelProgressionStore((state) => state.activeLevel);
-  const progressionStarted = useLevelProgressionStore((state) =>
-    state.levels.some((level) => level.classId !== null),
+  const startingClassId = useLevelProgressionStore(
+    (state) => state.levels[0]?.classId ?? null,
   );
   const raceId = useCharacterFoundationStore((state) => state.raceId);
   const subraceId = useCharacterFoundationStore((state) => state.subraceId);
@@ -162,9 +190,9 @@ export function CreationStepper() {
   const foundationState = useCharacterFoundationStore.getState();
   const progressionUnlocked =
     selectOriginReadyForAbilities(foundationState) &&
-    selectAttributeBudgetSnapshot(foundationState).status === 'legal';
-  const showProgression =
-    expandedLevel !== null || progressionStarted || progressionUnlocked;
+    selectAttributeBudgetSnapshot(foundationState, startingClassId).status ===
+      'legal';
+  const showProgression = expandedLevel !== null || progressionUnlocked;
   const visibleProgressionLevel = expandedLevel ?? activeLevel;
 
   return (

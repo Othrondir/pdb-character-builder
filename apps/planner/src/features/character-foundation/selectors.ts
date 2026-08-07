@@ -6,15 +6,25 @@ import {
   type AbilityBudgetRules,
 } from '@rules-engine/foundation/ability-budget';
 import {
+  deriveStartingClassAbilityMinimum,
+  type StartingClassAbilityMinimum,
+} from '@rules-engine/foundation/class-ability-minimum';
+import {
   evaluateOriginSelection,
   getAllowedSubraces,
 } from '@rules-engine/foundation/origin-rules';
 import { groupRacesByParent } from '@rules-engine/foundation/group-races-by-parent';
 import { plannerRaceCatalog } from '@planner/data/race-catalog';
 import { shellCopyEs } from '@planner/lib/copy/es';
+import {
+  getPhase04ClassRecord,
+  plannerClassCatalog,
+} from '@planner/features/level-progression/class-fixture';
 
 import {
+  ATTRIBUTE_KEYS,
   phase03FoundationFixture,
+  type AttributeKey,
   type FoundationStatus,
 } from './foundation-fixture';
 import type { CharacterFoundationStoreState } from './store';
@@ -67,6 +77,43 @@ export function selectAbilityBudgetRulesForRace(
   const race = plannerRaceCatalog.races.find((r) => r.id === raceId);
   if (!race) return null;
   return deriveAbilityBudgetRules(race);
+}
+
+export type PlannerStartingClassAbilityMinimum = StartingClassAbilityMinimum & {
+  ability: AttributeKey;
+};
+
+/**
+ * Planner boundary adapter for NWN1's level-1 caster floor. The rules-engine
+ * stays data-source agnostic; this selector joins its structural input with
+ * the compiled class catalog and the planner's base/prestige projection.
+ */
+export function selectStartingClassAbilityMinimum(
+  startingClassId: CanonicalId | null,
+  racialModifiers: Record<AttributeKey, number> | null,
+): PlannerStartingClassAbilityMinimum | null {
+  if (!startingClassId) return null;
+
+  const compiledClass = plannerClassCatalog.classes.find(
+    (candidate) => candidate.id === startingClassId,
+  );
+  const plannerClass = getPhase04ClassRecord(startingClassId);
+  const ability = compiledClass?.primaryAbility ?? null;
+  if (
+    !compiledClass ||
+    !plannerClass ||
+    !ability ||
+    !ATTRIBUTE_KEYS.includes(ability)
+  ) {
+    return null;
+  }
+
+  return deriveStartingClassAbilityMinimum({
+    ability,
+    isBaseClass: plannerClass.kind === 'base',
+    racialModifier: racialModifiers?.[ability] ?? 0,
+    spellCaster: compiledClass.spellCaster,
+  }) as PlannerStartingClassAbilityMinimum | null;
 }
 
 function findAlignment(alignmentId: CanonicalId | null) {
@@ -255,22 +302,42 @@ export function selectOriginReadyForAbilities(
 
 export function selectAttributeBudgetSnapshot(
   state: CharacterFoundationStoreState,
+  startingClassId?: CanonicalId | null,
 ) {
+  const startingClassMinimum =
+    startingClassId === undefined
+      ? null
+      : selectStartingClassAbilityMinimum(
+          startingClassId,
+          state.racialModifiers,
+        );
   return calculateAbilityBudgetSnapshot({
     // Phase 12.6 (D-06, D-09) — runtime path resolves point-buy rules per
     // race via the snapshot selector. Null routes through the fail-closed
     // null branch in calculateAbilityBudgetSnapshot (ATTR-01 R3).
     attributeRules: selectAbilityBudgetRulesForRace(state.raceId),
     baseAttributes: state.baseAttributes,
+    ...(startingClassMinimum
+      ? {
+          minimumBaseScores: {
+            [startingClassMinimum.ability]:
+              startingClassMinimum.minimumBaseScore,
+          },
+        }
+      : {}),
     originReady: selectOriginReadyForAbilities(state),
+    ...(startingClassId !== undefined
+      ? { startingClassReady: startingClassId !== null }
+      : {}),
   });
 }
 
 export function selectFoundationValidation(
   state: CharacterFoundationStoreState,
+  startingClassId?: CanonicalId | null,
 ): FoundationValidationView {
   const originEvaluation = createOriginEvaluation(state);
-  const attributeSnapshot = selectAttributeBudgetSnapshot(state);
+  const attributeSnapshot = selectAttributeBudgetSnapshot(state, startingClassId);
   const raceStatus = getControlStatus(state.raceId, originEvaluation.issues);
   const subraceStatus = getControlStatus(state.subraceId, originEvaluation.issues);
   const alignmentStatus = getControlStatus(
@@ -305,11 +372,12 @@ export function selectFoundationValidation(
 
 export function selectFoundationSummary(
   state: CharacterFoundationStoreState,
+  startingClassId?: CanonicalId | null,
 ): FoundationSummaryView {
   const selectedRaceLabel = getLabelById(state.raceId);
   const selectedSubraceLabel = getLabelById(state.subraceId);
   const selectedAlignmentLabel = getLabelById(state.alignmentId);
-  const validation = selectFoundationValidation(state);
+  const validation = selectFoundationValidation(state, startingClassId);
   const characterParts = [
     selectedRaceLabel,
     selectedSubraceLabel,

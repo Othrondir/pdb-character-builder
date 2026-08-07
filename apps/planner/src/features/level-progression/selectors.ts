@@ -316,7 +316,11 @@ export function selectProgressionSummary(
       record.classId ? Math.max(highestLevel, record.level) : highestLevel,
     0,
   );
-  const foundationReady = selectOriginReadyForAbilities(foundationState);
+  const startingClassId = progressionState.levels[0]?.classId ?? null;
+  const foundationReady =
+    selectOriginReadyForAbilities(foundationState) &&
+    selectAttributeBudgetSnapshot(foundationState, startingClassId).status ===
+      'legal';
   const rail = selectLevelRail(progressionState, foundationState).filter(
     (entry) => entry.level <= highestConfiguredLevel,
   );
@@ -661,6 +665,15 @@ export function selectLevelLegality(
   skillState: SkillStoreState,
   level: ProgressionLevel,
 ): LevelLegality {
+  if (level === 1) {
+    const startingClassId = progressionState.levels[0]?.classId ?? null;
+    const foundationBudget = selectAttributeBudgetSnapshot(
+      foundationState,
+      startingClassId,
+    );
+    if (foundationBudget.status === 'illegal') return 'invalid';
+  }
+
   const rail = selectLevelRail(progressionState, foundationState);
   const entry = rail.find((r) => r.level === level);
   if (entry?.locked) return 'locked';

@@ -102,7 +102,7 @@ export function OriginBoard({ activeStep = 'race' }: OriginBoardProps) {
       title: shellCopyEs.stepper.stepTitles.alignment,
       options: originOptions.alignments,
       onSelect: (id: CanonicalId | null) => setAlignment(id),
-      nextStep: 'attributes' as const,
+      nextStep: 'class' as const,
       issue: foundationValidation.controlMessages.alignment,
       issueStatus: foundationValidation.controlStatuses.alignment,
     },

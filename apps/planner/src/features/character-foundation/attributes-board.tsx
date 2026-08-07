@@ -16,6 +16,7 @@ import {
   selectAbilityBudgetRulesForRace,
   selectAttributeBudgetSnapshot,
   selectFoundationValidation,
+  selectStartingClassAbilityMinimum,
 } from './selectors';
 import { computeFinalAttributeTotals } from './final-attributes';
 import { useCharacterFoundationStore } from './store';
@@ -42,8 +43,17 @@ const FAIL_CLOSED_CURVE_FALLBACK = {
 
 export function AttributesBoard() {
   const foundationState = useCharacterFoundationStore();
-  const attributeBudget = selectAttributeBudgetSnapshot(foundationState);
-  const foundationValidation = selectFoundationValidation(foundationState);
+  const startingClassId = useLevelProgressionStore(
+    (state) => state.levels[0]?.classId ?? null,
+  );
+  const attributeBudget = selectAttributeBudgetSnapshot(
+    foundationState,
+    startingClassId,
+  );
+  const foundationValidation = selectFoundationValidation(
+    foundationState,
+    startingClassId,
+  );
   const resetBaseAttributes = useCharacterFoundationStore(
     (state) => state.resetBaseAttributes,
   );
@@ -55,6 +65,10 @@ export function AttributesBoard() {
     (state) => state.setActiveLevelSubStep,
   );
   const progressionLevels = useLevelProgressionStore((state) => state.levels);
+  const startingClassMinimum = selectStartingClassAbilityMinimum(
+    startingClassId,
+    foundationState.racialModifiers,
+  );
 
   // Phase 12.6 (D-06, D-07) — per-race point-buy curve resolution. Null →
   // the fail-closed branch in calculateAbilityBudgetSnapshot emits
@@ -90,7 +104,18 @@ export function AttributesBoard() {
     },
   );
 
-  const canAdvance = attributeBudget.status === 'legal';
+  const canAdvance =
+    startingClassId !== null && attributeBudget.status === 'legal';
+
+  function handleResetBaseAttributes() {
+    resetBaseAttributes();
+    if (startingClassMinimum) {
+      setBaseAttribute(
+        startingClassMinimum.ability,
+        startingClassMinimum.minimumBaseScore,
+      );
+    }
+  }
 
   return (
     <SelectionScreen
@@ -101,7 +126,7 @@ export function AttributesBoard() {
           acceptLabel="Aceptar"
           onAccept={() => {
             setExpandedLevel(1);
-            setActiveLevelSubStep('class');
+            setActiveLevelSubStep('skills');
           }}
         />
       }
@@ -128,6 +153,14 @@ export function AttributesBoard() {
         {ATTRIBUTE_KEYS.map((key) => {
           const baseValue = foundationState.baseAttributes[key];
           const totalValue = finalAttributes[key];
+          const classMinimumForAbility =
+            startingClassMinimum?.ability === key
+              ? startingClassMinimum.minimumBaseScore
+              : null;
+          const effectiveMinimum = Math.max(
+            minimum,
+            classMinimumForAbility ?? minimum,
+          );
           // UAT-2026-04-20 — show D&D ability modifier alongside the
           // score. Phase 14-05: routed through the canonical
           // `abilityModifier` helper from `@rules-engine/foundation` so
@@ -143,7 +176,9 @@ export function AttributesBoard() {
               <div className="attributes-editor__cell attributes-editor__cell--base">
                 <NwnButton
                   aria-label={`Reducir ${ATTRIBUTE_LABELS[key]}`}
-                  disabled={isBlockedForMissingCurve || baseValue <= minimum}
+                  disabled={
+                    isBlockedForMissingCurve || baseValue <= effectiveMinimum
+                  }
                   onClick={() => setBaseAttribute(key, baseValue - 1)}
                   variant="secondary"
                 >
@@ -167,6 +202,13 @@ export function AttributesBoard() {
                     {modifierLabel}
                   </span>
                 </span>
+                {classMinimumForAbility !== null ? (
+                  <span className="attributes-editor__class-minimum">
+                    {shellCopyEs.attributes.classMinimum(
+                      startingClassMinimum?.minimumFinalScore ?? totalValue,
+                    )}
+                  </span>
+                ) : null}
                 <NwnButton
                   aria-label={`Aumentar ${ATTRIBUTE_LABELS[key]}`}
                   disabled={
@@ -198,7 +240,7 @@ export function AttributesBoard() {
         ) : null}
 
         <div className="attributes-editor__actions">
-          <NwnButton onClick={resetBaseAttributes} variant="secondary">
+          <NwnButton onClick={handleResetBaseAttributes} variant="secondary">
             Reiniciar base
           </NwnButton>
         </div>

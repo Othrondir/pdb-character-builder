@@ -19,7 +19,7 @@ import type { CanonicalId } from '@rules-engine/contracts/canonical-id';
 // legal-path curve natively.
 
 // Phase 10 FLOW-01 regression: pins that AttributesBoard exposes an in-pane
-// "Aceptar" affordance wired to setExpandedLevel(1) + setActiveLevelSubStep('class')
+// "Aceptar" affordance wired to setExpandedLevel(1) + setActiveLevelSubStep('skills')
 // so the wizard can always advance past Atributos, even if the creation-stepper
 // nav renders 0x0 (the recurring blocker flagged by the user). Uses
 // createElement(Component) instead of JSX to match the phase-08 tsx test
@@ -53,7 +53,7 @@ describe('FLOW-01 attributes->level1 advance (Phase 10 regression)', () => {
     expect(screen.getByRole('button', { name: /^Aceptar$/ })).toBeDisabled();
   });
 
-  it('advances shell to expandedLevel=1 + activeLevelSubStep="class" when budget is legal', () => {
+  it('advances shell to expandedLevel=1 + activeLevelSubStep="skills" when budget is legal', () => {
     // Arrange a legal origin: Humano + Legal bueno. Human allows all alignments,
     // deityPolicy='optional' so deity:none satisfies requiredDeityResolved.
     // Default baseAttributes at score 8 each cost 0 -> remainingPoints=30, no
@@ -61,6 +61,9 @@ describe('FLOW-01 attributes->level1 advance (Phase 10 regression)', () => {
     const foundation = useCharacterFoundationStore.getState();
     foundation.setRace('race:human' as CanonicalId);
     foundation.setAlignment('alignment:lawful-good' as CanonicalId);
+    useLevelProgressionStore
+      .getState()
+      .setLevelClassId(1, 'class:fighter' as CanonicalId);
 
     render(createElement(AttributesBoard));
     const aceptar = screen.getByRole('button', { name: /^Aceptar$/ });
@@ -72,7 +75,7 @@ describe('FLOW-01 attributes->level1 advance (Phase 10 regression)', () => {
 
     const shell = usePlannerShellStore.getState();
     expect(shell.expandedLevel).toBe(1);
-    expect(shell.activeLevelSubStep).toBe('class');
+    expect(shell.activeLevelSubStep).toBe('skills');
   });
 
   it('shows progression ability increases in the visible attribute total', () => {
