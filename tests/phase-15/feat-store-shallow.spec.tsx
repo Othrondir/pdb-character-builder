@@ -2,7 +2,7 @@
 
 /**
  * Phase 15-03 SC#5 — locks the useShallow narrow-subscription contract that
- * feat-board.tsx, feat-detail-panel.tsx, and feat-sheet-tab.tsx adopt.
+ * feat-board.tsx and feat-detail-panel.tsx adopt.
  *
  * After the rollout:
  *   - A consumer that subscribes to `{ levels, activeLevel, datasetId,
