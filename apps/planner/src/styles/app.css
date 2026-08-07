@@ -42,6 +42,9 @@ a {
   max-width: 1440px;
   padding: var(--space-md);
 }
+.planner-shell--grid {
+  max-width: none;
+}
 
 /* ── Layout ───────────────────────────────────────────────── */
 
@@ -50,6 +53,9 @@ a {
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr) 300px;
   height: 100%;
+}
+.planner-layout--grid {
+  grid-template-columns: 240px minmax(0, 1fr);
 }
 
 .planner-layout__stepper {
@@ -1601,6 +1607,7 @@ a {
 @media (max-width: 1023px) {
   .planner-shell { padding-top: calc(var(--space-md) + 3.5rem); }
   .planner-layout { grid-template-columns: minmax(0, 1fr) 300px; }
+  .planner-layout--grid { grid-template-columns: minmax(0, 1fr); }
   .planner-layout__stepper {
     background: var(--color-panel);
     border-right: var(--border-frame);
@@ -2266,9 +2273,10 @@ a {
 }
 .level-grid-table {
   --level-grid-level-width: 3.5rem;
+  --level-grid-header-row-height: 2.15rem;
   border-collapse: separate;
   border-spacing: 0;
-  min-width: 78rem;
+  min-width: 78.5rem;
   table-layout: fixed;
   width: 100%;
 }
@@ -2278,7 +2286,7 @@ a {
   border-bottom: 1px solid rgba(232, 213, 160, 0.12);
   border-right: 1px solid rgba(232, 213, 160, 0.08);
   color: var(--color-text-muted);
-  height: 2.75rem;
+  min-height: 2.75rem;
   padding: var(--space-xs) var(--space-sm);
   vertical-align: middle;
 }
@@ -2296,6 +2304,17 @@ a {
   text-transform: uppercase;
   top: 0;
   z-index: 3;
+}
+.level-grid-table thead tr:first-child th {
+  height: var(--level-grid-header-row-height);
+}
+.level-grid-table thead tr:nth-child(2) th {
+  top: var(--level-grid-header-row-height);
+}
+.level-grid-table thead th[scope="colgroup"] {
+  background:
+    linear-gradient(180deg, rgba(232, 213, 160, 0.24), rgba(11, 18, 24, 0.98));
+  color: var(--color-gold);
 }
 .level-grid-table tbody tr.is-configured:hover td,
 .level-grid-table tbody tr.is-configured:hover th {
@@ -2319,7 +2338,7 @@ a {
   position: sticky;
   text-overflow: ellipsis;
   white-space: nowrap;
-  width: 12rem;
+  width: 10rem;
   z-index: 2;
 }
 .level-grid-table thead .level-grid-table__sticky-level,
@@ -2327,20 +2346,49 @@ a {
   z-index: 4;
 }
 .level-grid-table__ability {
-  width: 3.25rem;
+  width: 3rem;
 }
 .level-grid-table__number {
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
 .level-grid-table__combat-start,
-.level-grid-table__feats-start {
+.level-grid-table__saves-start,
+.level-grid-table__feats-start,
+.level-grid-table__extra-start {
   border-left: 1px solid var(--color-gold-faded);
 }
-.level-grid-table__feat {
+.level-grid-table__feats-start {
+  width: 14rem;
+}
+.level-grid-table__extra-start {
+  width: 20rem;
+}
+.level-grid-table__detail {
   color: var(--color-text);
   line-height: 1.25;
-  min-width: 12rem;
+  padding-block: var(--space-sm);
+  vertical-align: top;
+}
+.level-grid-table__entries {
+  display: grid;
+  gap: 0.2rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.level-grid-table__entries li {
+  padding-left: 0.8rem;
+  position: relative;
+}
+.level-grid-table__entries li::before {
+  color: var(--color-gold-faded);
+  content: '›';
+  left: 0;
+  position: absolute;
+}
+.level-grid-table__empty {
+  color: var(--color-text-muted);
 }
 
 .save-slot-dialog, .load-slot-dialog {

@@ -8,11 +8,15 @@ import { Toast } from '@planner/components/ui/toast';
 
 export function PlannerShellFrame() {
   const mobileNavOpen = usePlannerShellStore((state) => state.mobileNavOpen);
+  const activeView = usePlannerShellStore((state) => state.activeView);
+  const isGridView = activeView === 'grid';
 
   return (
-    <div className="planner-shell">
+    <div className={`planner-shell${isGridView ? ' planner-shell--grid' : ''}`}>
       <MobileNavToggle />
-      <div className="planner-layout">
+      <div
+        className={`planner-layout${isGridView ? ' planner-layout--grid' : ''}`}
+      >
         <div
           aria-label={shellCopyEs.stepper.heading}
           className={`planner-layout__stepper${mobileNavOpen ? ' is-open' : ''}`}
@@ -24,7 +28,7 @@ export function PlannerShellFrame() {
         <main className="planner-layout__center">
           <CenterContent />
         </main>
-        <CharacterSheet />
+        {isGridView ? null : <CharacterSheet />}
       </div>
       <Toast />
     </div>

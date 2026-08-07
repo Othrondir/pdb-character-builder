@@ -5,6 +5,25 @@ import { useResumenViewModel } from './resumen-selectors';
 
 const ABILITY_KEYS = ['str', 'dex', 'con', 'int', 'wis', 'cha'] as const;
 
+interface GridEntryListProps {
+  entries: readonly string[];
+  emptyLabel: string;
+}
+
+function GridEntryList({ entries, emptyLabel }: GridEntryListProps) {
+  if (entries.length === 0) {
+    return <span className="level-grid-table__empty">{emptyLabel}</span>;
+  }
+
+  return (
+    <ul className="level-grid-table__entries">
+      {entries.map((entry) => (
+        <li key={entry}>{entry}</li>
+      ))}
+    </ul>
+  );
+}
+
 export function LevelGridBoard() {
   const model = useResumenViewModel();
   const copy = shellCopyEs.grid;
@@ -44,27 +63,59 @@ export function LevelGridBoard() {
           <table className="level-grid-table">
             <thead>
               <tr>
-                <th className="level-grid-table__sticky-level" scope="col">
+                <th
+                  className="level-grid-table__sticky-level"
+                  rowSpan={2}
+                  scope="col"
+                >
                   {summaryCopy.columnLabels.level}
                 </th>
-                <th className="level-grid-table__sticky-class" scope="col">
+                <th
+                  className="level-grid-table__sticky-class"
+                  rowSpan={2}
+                  scope="col"
+                >
                   {summaryCopy.columnLabels.className}
                 </th>
+                <th colSpan={6} scope="colgroup">
+                  {copy.columnGroups.abilities}
+                </th>
+                <th
+                  className="level-grid-table__combat-start"
+                  rowSpan={2}
+                  scope="col"
+                >
+                  {summaryCopy.columnLabels.bab}
+                </th>
+                <th colSpan={3} scope="colgroup">
+                  {copy.columnGroups.saves}
+                </th>
+                <th
+                  className="level-grid-table__feats-start"
+                  rowSpan={2}
+                  scope="col"
+                >
+                  {copy.columnGroups.feats}
+                </th>
+                <th
+                  className="level-grid-table__extra-start"
+                  rowSpan={2}
+                  scope="col"
+                >
+                  {copy.columnGroups.extra}
+                </th>
+              </tr>
+              <tr>
                 {ABILITY_KEYS.map((key) => (
                   <th className="level-grid-table__ability" key={key} scope="col">
                     {copy.abilityLabels[key]}
                   </th>
                 ))}
-                <th className="level-grid-table__combat-start" scope="col">
-                  {summaryCopy.columnLabels.bab}
+                <th className="level-grid-table__saves-start" scope="col">
+                  {summaryCopy.columnLabels.fortitude}
                 </th>
-                <th scope="col">{summaryCopy.columnLabels.fortitude}</th>
                 <th scope="col">{summaryCopy.columnLabels.reflex}</th>
                 <th scope="col">{summaryCopy.columnLabels.will}</th>
-                <th className="level-grid-table__feats-start" scope="col">
-                  {summaryCopy.columnLabels.generalFeat}
-                </th>
-                <th scope="col">{summaryCopy.columnLabels.classFeat}</th>
               </tr>
             </thead>
             <tbody>
@@ -90,7 +141,7 @@ export function LevelGridBoard() {
                   <td className="level-grid-table__combat-start level-grid-table__number">
                     {row.cumulativeBab ?? summaryCopy.notAvailable}
                   </td>
-                  <td className="level-grid-table__number">
+                  <td className="level-grid-table__saves-start level-grid-table__number">
                     {row.cumulativeFort ?? summaryCopy.notAvailable}
                   </td>
                   <td className="level-grid-table__number">
@@ -99,11 +150,17 @@ export function LevelGridBoard() {
                   <td className="level-grid-table__number">
                     {row.cumulativeWill ?? summaryCopy.notAvailable}
                   </td>
-                  <td className="level-grid-table__feats-start level-grid-table__feat">
-                    {row.generalFeatLabel ?? summaryCopy.notAvailable}
+                  <td className="level-grid-table__feats-start level-grid-table__detail">
+                    <GridEntryList
+                      emptyLabel={summaryCopy.notAvailable}
+                      entries={row.selectedFeatLabels}
+                    />
                   </td>
-                  <td className="level-grid-table__feat">
-                    {row.classFeatLabel ?? summaryCopy.notAvailable}
+                  <td className="level-grid-table__extra-start level-grid-table__detail">
+                    <GridEntryList
+                      emptyLabel={summaryCopy.notAvailable}
+                      entries={row.extraLabels}
+                    />
                   </td>
                 </tr>
               ))}

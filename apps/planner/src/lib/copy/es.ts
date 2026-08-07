@@ -47,9 +47,16 @@ export const shellCopyEs = {
   },
   grid: {
     heading: 'Tipo Grid',
-    description: 'Progresión compacta por nivel',
+    description: 'Progresión detallada por nivel',
     tableAria: 'Progresión completa del personaje en formato grid',
     identityAria: 'Origen del personaje',
+    columnGroups: {
+      abilities: 'Características',
+      saves: 'Salvaciones',
+      feats: 'Dotes',
+      extra: 'Extra',
+    },
+    martialWeaponProficiency: 'Competencia con armas marciales',
     abilityLabels: {
       str: 'FUE',
       dex: 'DES',

@@ -17,6 +17,7 @@ import {
   computeSavingThrowTotals,
   computeTotalBab,
 } from '@rules-engine/feats/bab-calculator';
+import { determineFeatSlots } from '@rules-engine/feats/feat-eligibility';
 import type { ProgressionLevel } from '@planner/lib/sections';
 
 type ProgressionRow = {
@@ -29,6 +30,8 @@ type ProgressionRow = {
   cumulativeFort: number | null;
   cumulativeRef: number | null;
   cumulativeWill: number | null;
+  selectedFeatLabels: string[];
+  extraLabels: string[];
   generalFeatLabel: string | null;
   classFeatLabel: string | null;
 };
@@ -85,6 +88,45 @@ function findClassLabel(classId: string | null): string | null {
 function findFeatLabel(featId: string | null): string | null {
   if (!featId) return null;
   return compiledFeatCatalog.feats.find((f) => f.id === featId)?.label ?? null;
+}
+
+const HIDDEN_EXTRA_LABEL_PATTERN =
+  /^(?:\(PB\)|Herramienta\b|WeapFocSap$|ImpCritSap$)/i;
+const MARTIAL_PROFICIENCY_LABEL_PATTERN =
+  /^Competencia con arma marcial \(/i;
+
+/**
+ * Class tables grant one martial-proficiency row per weapon. The game-facing
+ * grid needs the class feature, not a wall of weapon variants, so collapse
+ * that extractor shape while preserving every other direct grant in order.
+ */
+function summarizeExtraFeatLabels(featIds: readonly string[]): string[] {
+  const labels: string[] = [];
+  const seen = new Set<string>();
+  let addedMartialProficiency = false;
+
+  for (const featId of featIds) {
+    const label = findFeatLabel(featId) ?? featId;
+
+    if (HIDDEN_EXTRA_LABEL_PATTERN.test(label)) {
+      continue;
+    }
+
+    if (MARTIAL_PROFICIENCY_LABEL_PATTERN.test(label)) {
+      if (!addedMartialProficiency) {
+        labels.push(shellCopyEs.grid.martialWeaponProficiency);
+        addedMartialProficiency = true;
+      }
+      continue;
+    }
+
+    if (!seen.has(label)) {
+      labels.push(label);
+      seen.add(label);
+    }
+  }
+
+  return labels;
 }
 
 function formatSkillRanks(ranks: number): string {
@@ -160,6 +202,34 @@ export function useResumenViewModel(): ResumenViewModel {
       : null;
 
     const featRow = feats.levels.find((f) => f.level === lv.level);
+    const generalFeatLabels = getGeneralFeatIds(featRow).map(
+      (featId) => findFeatLabel(featId) ?? featId,
+    );
+    const classFeatLabel = findFeatLabel(featRow?.classFeatId ?? null);
+    const selectedFeatLabels = [
+      ...generalFeatLabels,
+      ...(classFeatLabel ? [classFeatLabel] : []),
+    ];
+    const compiledClass = plannerClassCatalog.classes.find(
+      (classRow) => classRow.id === lv.classId,
+    );
+    const autoGrantedFeatIds = compiledClass
+      ? determineFeatSlots(
+          {
+            abilityScores: abilityTotalsAtLevel,
+            activeClassIdAtLevel: lv.classId,
+            bab: bab ?? 0,
+            characterLevel: lv.level,
+            classLevels,
+            fortitudeSave: saves?.fortitude ?? 0,
+            raceId: foundation.raceId,
+            selectedFeatIds: new Set(),
+            skillRanks: {},
+          },
+          compiledFeatCatalog.classFeatLists,
+          compiledClass,
+        ).autoGrantedFeatIds
+      : [];
 
     return {
       level: lv.level,
@@ -169,11 +239,10 @@ export function useResumenViewModel(): ResumenViewModel {
       cumulativeFort: saves?.fortitude ?? null,
       cumulativeRef: saves?.reflex ?? null,
       cumulativeWill: saves?.will ?? null,
-      generalFeatLabel:
-        getGeneralFeatIds(featRow)
-          .map((featId) => findFeatLabel(featId) ?? featId)
-          .join(', ') || null,
-      classFeatLabel: findFeatLabel(featRow?.classFeatId ?? null),
+      selectedFeatLabels,
+      extraLabels: summarizeExtraFeatLabels(autoGrantedFeatIds),
+      generalFeatLabel: generalFeatLabels.join(', ') || null,
+      classFeatLabel,
     };
   });
 
