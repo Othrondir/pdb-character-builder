@@ -202,13 +202,6 @@ export function AttributesBoard() {
                     {modifierLabel}
                   </span>
                 </span>
-                {classMinimumForAbility !== null ? (
-                  <span className="attributes-editor__class-minimum">
-                    {shellCopyEs.attributes.classMinimum(
-                      startingClassMinimum?.minimumFinalScore ?? totalValue,
-                    )}
-                  </span>
-                ) : null}
                 <NwnButton
                   aria-label={`Aumentar ${ATTRIBUTE_LABELS[key]}`}
                   disabled={

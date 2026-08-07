@@ -151,6 +151,6 @@ describe('Phase 18 — clase inicial antes de atributos', () => {
     render(createElement(AttributesBoard));
 
     expect(screen.getByRole('button', { name: 'Reducir Inteligencia' })).toBeDisabled();
-    expect(screen.getByText('Mínimo de clase: 11')).toBeInTheDocument();
+    expect(screen.queryByText('Mínimo de clase: 11')).not.toBeInTheDocument();
   });
 });

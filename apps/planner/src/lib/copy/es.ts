@@ -171,7 +171,6 @@ export const shellCopyEs = {
       `Curva punto-compra no disponible para ${raceLabel}`,
     pointBuyMissingBody:
       'El servidor aún no tiene una curva de coste publicada para esta raza. Cambia de raza para seguir o contacta con el DM.',
-    classMinimum: (score: number) => `Mínimo de clase: ${score}`,
   },
   progression: {
     abilityHeading: 'Aumento de característica',
