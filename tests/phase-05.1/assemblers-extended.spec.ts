@@ -85,6 +85,9 @@ LABEL	Name	Description	Icon	ALLCLASSESCANUSE	PREREQFEAT1	PREREQFEAT2	OrReqFeat0	
 6	FirstLevelOnly	560	561	****	1	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	0	1
 7	CraftWand	570	571	****	1	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	0	4
 8	DivineMight	580	581	****	0	0	6	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	0	1
+9	Empower	590	591	****	1	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	0	1
+10	Maximize	592	593	****	1	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	0	1
+11	Quicken	594	595	****	1	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	****	0	1
 `;
 
 const MINIMAL_SKILLS_2DA = `2DA V2.0
@@ -135,6 +138,12 @@ describe('assembleFeatCatalog (unit)', () => {
     571: 'Tipo de dote: Creación de objetos\nPrerrequisito: Lanzador de conjuros de nivel 5+.\nDetalles: fixture',
     580: 'Poder divino',
     581: 'Tipo de dote: General\nPrerrequisito: Ataque poderoso y Expulsar muertos vivientes.\nDetalles: fixture',
+    590: 'Potenciar conjuro',
+    591: 'Tipo de dote: Metamágica\nPrerrequisito: Aptitud para lanzar conjuros de 2º nivel.\nDetalles: fixture',
+    592: 'Maximizar conjuro',
+    593: 'Tipo de dote: Metamágica\nPrerrequisito: Aptitud para lanzar conjuros de 3.er nivel.\nDetalles: fixture',
+    594: 'Apresurar conjuro',
+    595: 'Tipo de dote: Metamágica\nPrerrequisito: Aptitud para lanzar conjuros de 4.º nivel.\nDetalles: fixture',
   });
   const customTlk = mockTlkTable({});
   const resolver = new TlkResolver(baseTlk, customTlk);
@@ -233,6 +242,32 @@ describe('assembleFeatCatalog (unit)', () => {
 
     const feat = result.catalog.feats.find((f) => f.id === 'feat:craftwand')!;
     expect(feat.prerequisites.minLevel).toBe(5);
+  });
+
+  it('derives spell levels from the ordinal forms used by metamagic feats', () => {
+    const resources: Record<string, string> = {
+      feat: MINIMAL_FEAT_2DA,
+      skills: MINIMAL_SKILLS_2DA,
+      cls_feat_fight: MINIMAL_CLS_FEAT_FIGHT,
+      cls_feat_wiz: MINIMAL_CLS_FEAT_WIZ,
+    };
+    const reader = mockNwsyncReader(resources);
+    const baseReader = mockBaseGameReader();
+
+    const result = assembleFeatCatalog(reader, baseReader, resolver, classRows, TEST_DATASET_ID);
+
+    expect(
+      result.catalog.feats.find((f) => f.id === 'feat:empower')!
+        .prerequisites.minSpellLevel,
+    ).toBe(2);
+    expect(
+      result.catalog.feats.find((f) => f.id === 'feat:maximize')!
+        .prerequisites.minSpellLevel,
+    ).toBe(3);
+    expect(
+      result.catalog.feats.find((f) => f.id === 'feat:quicken')!
+        .prerequisites.minSpellLevel,
+    ).toBe(4);
   });
 
   it('builds class feat lists keyed by class canonical ID', () => {

@@ -42611,6 +42611,7 @@ export const compiledFeatCatalog: FeatCatalog = featCatalogSchema.parse({
       "label": "Potenciar conjuro",
       "parameterizedFeatFamily": null,
       "prerequisites": {
+        "minSpellLevel": 2,
         "preReqEpic": false
       },
       "sourceRow": 11
@@ -42719,6 +42720,7 @@ export const compiledFeatCatalog: FeatCatalog = featCatalogSchema.parse({
       "label": "Maximizar conjuro",
       "parameterizedFeatFamily": null,
       "prerequisites": {
+        "minSpellLevel": 3,
         "preReqEpic": false
       },
       "sourceRow": 25
@@ -42757,6 +42759,7 @@ export const compiledFeatCatalog: FeatCatalog = featCatalogSchema.parse({
       "label": "Apresurar conjuro",
       "parameterizedFeatFamily": null,
       "prerequisites": {
+        "minSpellLevel": 4,
         "preReqEpic": false
       },
       "sourceRow": 29

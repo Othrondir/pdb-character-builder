@@ -386,4 +386,82 @@ describe('phase 06 feat prerequisite evaluator', () => {
     expect(fighterResult.met).toBe(false);
     expect(sorcererResult.met).toBe(true);
   });
+
+  it('requires actual second-level spellcasting for Potenciar conjuro', () => {
+    const feat = findFeat('feat:empower');
+
+    expect(feat.prerequisites.minSpellLevel).toBe(2);
+
+    const wizardLevel2 = evaluateFeatPrerequisites(
+      feat,
+      createBuildState({
+        abilityScores: { str: 10, dex: 10, con: 10, int: 12, wis: 10, cha: 10 },
+        characterLevel: 2,
+        classLevels: { 'class:wizard': 2 },
+        activeClassIdAtLevel: 'class:wizard',
+      }),
+      compiledFeatCatalog,
+      compiledClassCatalog,
+    );
+    const wizardLevel3 = evaluateFeatPrerequisites(
+      feat,
+      createBuildState({
+        abilityScores: { str: 10, dex: 10, con: 10, int: 12, wis: 10, cha: 10 },
+        characterLevel: 3,
+        classLevels: { 'class:wizard': 3 },
+        activeClassIdAtLevel: 'class:wizard',
+      }),
+      compiledFeatCatalog,
+      compiledClassCatalog,
+    );
+
+    expect(wizardLevel2.checks).toContainEqual(
+      expect.objectContaining({
+        type: 'spell-level',
+        met: false,
+        required: '2',
+        current: '1',
+      }),
+    );
+    expect(wizardLevel2.met).toBe(false);
+    expect(wizardLevel3.checks).toContainEqual(
+      expect.objectContaining({
+        type: 'spell-level',
+        met: true,
+        required: '2',
+        current: '2',
+      }),
+    );
+    expect(wizardLevel3.met).toBe(true);
+  });
+
+  it('keeps the higher metamagic spell-level requirements in compiled data', () => {
+    expect(findFeat('feat:maxspell').prerequisites.minSpellLevel).toBe(3);
+    expect(findFeat('feat:quicken').prerequisites.minSpellLevel).toBe(4);
+  });
+
+  it('does not count spell levels the primary ability cannot cast', () => {
+    const feat = findFeat('feat:empower');
+    const result = evaluateFeatPrerequisites(
+      feat,
+      createBuildState({
+        abilityScores: { str: 10, dex: 10, con: 10, int: 11, wis: 10, cha: 10 },
+        characterLevel: 3,
+        classLevels: { 'class:wizard': 3 },
+        activeClassIdAtLevel: 'class:wizard',
+      }),
+      compiledFeatCatalog,
+      compiledClassCatalog,
+    );
+
+    expect(result.checks).toContainEqual(
+      expect.objectContaining({
+        type: 'spell-level',
+        met: false,
+        required: '2',
+        current: '1',
+      }),
+    );
+    expect(result.met).toBe(false);
+  });
 });

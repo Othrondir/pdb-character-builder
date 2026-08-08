@@ -54,8 +54,21 @@ const LEVEL_ONE_ONLY_PREREQ_PATTERN =
   /prerrequisito:\s*esta\s+dote\s+solo\s+se\s+puede\s+escoger\s+a\s+(?:1\s*\.?\s*er\.?|primer)\s+nivel/i;
 const SPELLCASTER_LEVEL_PREREQ_PATTERN =
   /prerrequisito:\s*lanzador\s+de\s+conjuros\s+de\s+nivel\s+(\d+)\+/i;
-const FIRST_LEVEL_SPELL_PREREQ_PATTERN =
-  /prerrequisito:\s*(?:aptitud|capacidad)\s+para\s+lanzar\s+conjuros\s+de\s+(?:primer|1\s*\.?\s*er\.?)\s+nivel/i;
+const SPELL_LEVEL_PREREQ_PATTERN =
+  /prerrequisito:\s*(?:aptitud|capacidad)\s+para\s+lanzar\s+conjuros\s+de\s+(?:(\d+)\s*(?:\.\s*)?(?:er|[ºªoa])?\.?|(primer|segundo|tercero|cuarto|quinto|sexto|séptimo|septimo|octavo|noveno))\s+nivel/i;
+
+const SPANISH_ORDINAL_LEVELS: Record<string, number> = {
+  primer: 1,
+  segundo: 2,
+  tercero: 3,
+  cuarto: 4,
+  quinto: 5,
+  sexto: 6,
+  séptimo: 7,
+  septimo: 7,
+  octavo: 8,
+  noveno: 9,
+};
 
 function hasLevelOneOnlyPrereqText(description: string): boolean {
   return LEVEL_ONE_ONLY_PREREQ_PATTERN.test(description);
@@ -72,7 +85,17 @@ function parseSpellcasterLevelPrereq(description: string): number | null {
 }
 
 function parseMinSpellLevelPrereq(description: string): number | null {
-  return FIRST_LEVEL_SPELL_PREREQ_PATTERN.test(description) ? 1 : null;
+  const match = description.match(SPELL_LEVEL_PREREQ_PATTERN);
+  if (!match) {
+    return null;
+  }
+
+  const numericLevel = parseInt(match[1] ?? '', 10);
+  if (Number.isFinite(numericLevel)) {
+    return numericLevel;
+  }
+
+  return SPANISH_ORDINAL_LEVELS[(match[2] ?? '').toLowerCase()] ?? null;
 }
 
 // ---------------------------------------------------------------------------

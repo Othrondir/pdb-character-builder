@@ -138,19 +138,38 @@ function getEffectiveFeatPrerequisites(feat: CompiledFeat): FeatPrerequisites {
   };
 }
 
-const FIRST_LEVEL_SPELL_CLASS_LEVEL_BY_GAIN_TABLE: Record<string, number> = {
-  CLS_SPGN_ASASIN: 2,
-  CLS_SPGN_BARD: 2,
-  CLS_SPGN_CLER: 1,
-  CLS_SPGN_DRU: 1,
-  CLS_SPGN_ING: 1,
-  CLS_SPGN_PAL: 4,
-  CLS_SPGN_PALA: 4,
-  CLS_SPGN_PALO: 4,
-  CLS_SPGN_PALV: 4,
-  CLS_SPGN_RANG: 4,
-  CLS_SPGN_SORC: 1,
-  CLS_SPGN_WIZ: 1,
+const FULL_CASTER_SPELL_LEVELS = [
+  1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 9, 9,
+] as const;
+const SORCERER_SPELL_LEVELS = [
+  1, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 9,
+] as const;
+const BARD_SPELL_LEVELS = [
+  1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 6, 6,
+] as const;
+const PALADIN_RANGER_SPELL_LEVELS = [
+  0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4,
+] as const;
+const ASSASSIN_SPELL_LEVELS = [
+  0, 1, 1, 2, 2, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
+] as const;
+const ARTIFICE_SPELL_LEVELS = [
+  1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6,
+] as const;
+
+const SPELL_LEVELS_BY_GAIN_TABLE: Record<string, readonly number[]> = {
+  CLS_SPGN_ASASIN: ASSASSIN_SPELL_LEVELS,
+  CLS_SPGN_BARD: BARD_SPELL_LEVELS,
+  CLS_SPGN_CLER: FULL_CASTER_SPELL_LEVELS,
+  CLS_SPGN_DRU: FULL_CASTER_SPELL_LEVELS,
+  CLS_SPGN_ING: ARTIFICE_SPELL_LEVELS,
+  CLS_SPGN_PAL: PALADIN_RANGER_SPELL_LEVELS,
+  CLS_SPGN_PALA: PALADIN_RANGER_SPELL_LEVELS,
+  CLS_SPGN_PALO: PALADIN_RANGER_SPELL_LEVELS,
+  CLS_SPGN_PALV: PALADIN_RANGER_SPELL_LEVELS,
+  CLS_SPGN_RANG: PALADIN_RANGER_SPELL_LEVELS,
+  CLS_SPGN_SORC: SORCERER_SPELL_LEVELS,
+  CLS_SPGN_WIZ: FULL_CASTER_SPELL_LEVELS,
 };
 
 function getHighestSpellLevel(
@@ -165,24 +184,23 @@ function getHighestSpellLevel(
     }
 
     const classLevel = buildState.classLevels[classRow.id] ?? 0;
-    const firstSpellClassLevel =
-      FIRST_LEVEL_SPELL_CLASS_LEVEL_BY_GAIN_TABLE[
-        classRow.spellGainTableRef.toUpperCase()
-      ] ?? 1;
-
-    if (classLevel < firstSpellClassLevel) {
+    const progression =
+      SPELL_LEVELS_BY_GAIN_TABLE[classRow.spellGainTableRef.toUpperCase()];
+    if (!progression || classLevel <= 0) {
       continue;
     }
 
-    const requiredAbilityScore = 11;
     const primaryAbility = classRow.primaryAbility;
-    const abilityScore = primaryAbility
-      ? buildState.abilityScores[primaryAbility] ?? 0
-      : requiredAbilityScore;
-
-    if (abilityScore >= requiredAbilityScore) {
-      highest = Math.max(highest, 1);
+    if (!primaryAbility) {
+      continue;
     }
+
+    const progressionIndex = Math.min(classLevel, progression.length) - 1;
+    const slotLevel = progression[progressionIndex] ?? 0;
+    const abilityScore = buildState.abilityScores[primaryAbility] ?? 0;
+    const abilityLimitedLevel = Math.max(0, abilityScore - 10);
+
+    highest = Math.max(highest, Math.min(slotLevel, abilityLimitedLevel));
   }
 
   return highest;
@@ -338,9 +356,9 @@ export function evaluateFeatPrerequisites(
     });
   }
 
-  // Minimum spell level check. This currently supports the level-1 spellcasting
-  // gate used by baseline spell-focus feats; higher spell-level checks fail
-  // closed until a compiled spell-gain table is wired into the runtime.
+  // Minimum spell level check. Spell access is derived from the class gain
+  // progression and capped by the class's primary casting ability (10 + spell
+  // level), so merely taking levels in a caster class cannot satisfy the gate.
   if (prereqs.minSpellLevel != null && prereqs.minSpellLevel > 0) {
     const currentSpellLevel = getHighestSpellLevel(buildState, classCatalog);
 

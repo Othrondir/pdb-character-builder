@@ -158,6 +158,28 @@ function setupL3Guerrero(): void {
   useFeatStore.getState().setActiveLevel(3 as ProgressionLevel);
 }
 
+function setupL3Caster(
+  classId: 'class:sorcerer' | 'class:wizard',
+  castingAbility: 'cha' | 'int',
+): void {
+  useCharacterFoundationStore
+    .getState()
+    .setRace('race:elf' as CanonicalId);
+  useCharacterFoundationStore
+    .getState()
+    .setAlignment('alignment:true-neutral' as CanonicalId);
+  useCharacterFoundationStore.getState().setBaseAttribute(castingAbility, 12);
+  for (const level of [1, 2, 3] as ProgressionLevel[]) {
+    useLevelProgressionStore
+      .getState()
+      .setLevelClassId(level, classId as CanonicalId);
+  }
+  useLevelProgressionStore
+    .getState()
+    .setActiveLevel(3 as ProgressionLevel);
+  useFeatStore.getState().setActiveLevel(3 as ProgressionLevel);
+}
+
 function setupL4GuerreroWithLongswordFocus(): void {
   useCharacterFoundationStore
     .getState()
@@ -425,6 +447,35 @@ describe('Phase 12.4-07 — Dotes selectability states (SPEC R5)', () => {
       const pillEl = row!.querySelector<HTMLElement>('.feat-picker__pill');
       expect(pillEl).not.toBeNull();
       expect(window.getComputedStyle(pillEl!).opacity).toBe('1');
+    });
+
+    it('B3b: Potenciar conjuro is blocked for Sorcerer 3 and selectable for Wizard 3', () => {
+      setupL3Caster('class:sorcerer', 'cha');
+      const sorcererRender = render(createElement(FeatBoard));
+      const sorcererRow = document.querySelector<HTMLElement>(
+        '[data-feat-id="feat:empower"]',
+      );
+
+      expect(sorcererRow).not.toBeNull();
+      expect(sorcererRow!.getAttribute('aria-disabled')).toBe('true');
+      expect(sorcererRow!.textContent).toMatch(
+        /Requiere lanzar conjuros de nivel 2/,
+      );
+
+      sorcererRender.unmount();
+      useLevelProgressionStore.getState().resetProgression();
+      useFeatStore.getState().resetFeatSelections();
+      useCharacterFoundationStore.getState().resetFoundation();
+      useSkillStore.getState().resetSkillAllocations();
+
+      setupL3Caster('class:wizard', 'int');
+      render(createElement(FeatBoard));
+      const wizardRow = document.querySelector<HTMLElement>(
+        '[data-feat-id="feat:empower"]',
+      );
+
+      expect(wizardRow).not.toBeNull();
+      expect(wizardRow!.getAttribute('aria-disabled')).toBe('false');
     });
 
     it('B4: blocked-already-taken pill reads "Tomada en N1" for feat chosen at L1 when editing L2', () => {
