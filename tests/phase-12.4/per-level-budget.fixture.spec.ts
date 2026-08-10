@@ -165,20 +165,90 @@ describe('Phase 12.4-03 — per-level-budget selector (SPEC R3)', () => {
       expect(budget.skillPoints.budget).toBe(3);
     });
 
-    it('Umbra keeps the human L1 grants but not the recurring skill point at L2', () => {
+    it.each([
+      'subrace:liche',
+      'subrace:licantropo',
+      'subrace:umbra',
+      'subrace:vampiro',
+      'subrace:engendro-vampirico',
+    ])(
+      'Human template %s keeps the level-1 grants without the recurring skill point',
+      (subraceId) => {
+        const build = buildSnapshot({
+          raceId: 'race:human',
+          subraceId,
+          classByLevel: { 1: 'class:fighter', 2: 'class:fighter' },
+        });
+
+        const levelOne = computePerLevelBudget(
+          build,
+          1,
+          classInput,
+          featInput,
+          raceInput,
+        );
+        const levelTwo = computePerLevelBudget(
+          build,
+          2,
+          classInput,
+          featInput,
+          raceInput,
+        );
+
+        expect(levelOne.featSlots.raceBonus).toBe(1);
+        expect(levelOne.skillPoints.budget).toBe(12);
+        expect(levelTwo.skillPoints.budget).toBe(2);
+      },
+    );
+
+    it.each([
+      'subrace:halfelf-liche',
+      'subrace:halfelf-licantropo',
+      'subrace:halfelf-umbra',
+      'subrace:halfelf-vampiro',
+      'subrace:halfelf-engendro',
+    ])(
+      'Half-elf template %s keeps the level-1 skill grant without a race feat or recurring skill point',
+      (subraceId) => {
+        const build = buildSnapshot({
+          raceId: 'race:halfelf',
+          subraceId,
+          classByLevel: { 1: 'class:fighter', 2: 'class:fighter' },
+        });
+
+        const levelOne = computePerLevelBudget(
+          build,
+          1,
+          classInput,
+          featInput,
+          raceInput,
+        );
+        const levelTwo = computePerLevelBudget(
+          build,
+          2,
+          classInput,
+          featInput,
+          raceInput,
+        );
+
+        expect(levelOne.featSlots.raceBonus).toBe(0);
+        expect(levelOne.skillPoints.budget).toBe(12);
+        expect(levelTwo.skillPoints.budget).toBe(2);
+      },
+    );
+
+    it.each([
+      ['base Human', 'race:human', null],
+      ['base Half-elf', 'race:halfelf', null],
+      ['unrelated standalone subrace', 'race:human', 'subrace:elfo-lythari'],
+      ['cross-parent Half-elf template', 'race:human', 'subrace:halfelf-umbra'],
+    ])('%s keeps the recurring skill point', (_label, raceId, subraceId) => {
       const build = buildSnapshot({
-        raceId: 'race:human',
-        subraceId: 'subrace:umbra',
+        raceId,
+        subraceId,
         classByLevel: { 1: 'class:fighter', 2: 'class:fighter' },
       });
 
-      const levelOne = computePerLevelBudget(
-        build,
-        1,
-        classInput,
-        featInput,
-        raceInput,
-      );
       const levelTwo = computePerLevelBudget(
         build,
         2,
@@ -187,9 +257,7 @@ describe('Phase 12.4-03 — per-level-budget selector (SPEC R3)', () => {
         raceInput,
       );
 
-      expect(levelOne.featSlots.raceBonus).toBe(1);
-      expect(levelOne.skillPoints.budget).toBe(12);
-      expect(levelTwo.skillPoints.budget).toBe(2);
+      expect(levelTwo.skillPoints.budget).toBe(3);
     });
 
     it('L3 Guerrero: general only', () => {
