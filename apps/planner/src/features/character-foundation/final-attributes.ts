@@ -1,5 +1,6 @@
 import { applyRaceModifiers } from '@rules-engine/foundation/apply-race-modifiers';
 import type { CanonicalId } from '@rules-engine/contracts/canonical-id';
+import { computeClassAbilityBonuses } from '@rules-engine/progression/class-derived-stats';
 
 import {
   ATTRIBUTE_KEYS,
@@ -123,8 +124,9 @@ export function computeFinalAttributeTotals(
   );
   const totals = applyRaceModifiers(baseAttributes, effectiveRacialModifiers);
   const levelBonuses = computeAbilityIncreaseTotals(levels);
+  const classBonuses = computeClassAbilityBonuses(levels);
   for (const key of ATTRIBUTE_KEYS) {
-    totals[key] += levelBonuses[key];
+    totals[key] += levelBonuses[key] + classBonuses[key];
   }
   return totals;
 }

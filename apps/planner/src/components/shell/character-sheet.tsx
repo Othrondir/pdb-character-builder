@@ -675,7 +675,16 @@ function StatsPanel() {
           bab,
           attackAbilityBonus + equipmentAttackBonus + weaponFocusAttackBonus,
         );
-  const baseArmorClass = 11 + abilityModifier(finalAttributes.dex);
+  const monkWisdomArmorClassBonus =
+    effectiveFeatIds.has('feat:monkacbonus') &&
+    armorBonus === 0 &&
+    shieldBonus === 0
+      ? abilityModifier(finalAttributes.wis)
+      : 0;
+  const baseArmorClass =
+    11 +
+    abilityModifier(finalAttributes.dex) +
+    monkWisdomArmorClassBonus;
   const armorClass =
     baseArmorClass + equipmentPresetBonus + shieldBonus + armorBonus;
   const selectedSkillBonuses = SKILL_BONUS_OPTIONS.filter((skill) =>

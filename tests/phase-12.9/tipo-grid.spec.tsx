@@ -137,6 +137,35 @@ describe('Tipo Grid', () => {
     expect(result.current.progression[3].abilityScores.str).toBe(17);
   });
 
+  it('projects Discípulo del Dragón ability increases at their class levels', () => {
+    const foundation = useCharacterFoundationStore.getState();
+    foundation.setRace('race:human');
+    for (const key of ['str', 'dex', 'con', 'int', 'wis', 'cha'] as const) {
+      foundation.setBaseAttribute(key, 10);
+    }
+
+    const progression = useLevelProgressionStore.getState();
+    for (let level = 1; level <= 5; level += 1) {
+      progression.setLevelClassId(level as any, 'class:bard');
+    }
+    for (let level = 6; level <= 15; level += 1) {
+      progression.setLevelClassId(level as any, 'class:discipulodedragon');
+    }
+
+    const { result } = renderHook(() => useResumenViewModel());
+
+    expect(result.current.progression[6].abilityScores.str).toBe(12);
+    expect(result.current.progression[8].abilityScores.str).toBe(14);
+    expect(result.current.progression[11].abilityScores.con).toBe(12);
+    expect(result.current.progression[13].abilityScores.int).toBe(12);
+    expect(result.current.progression[14].abilityScores).toMatchObject({
+      str: 18,
+      con: 12,
+      int: 12,
+      cha: 12,
+    });
+  });
+
   it('marks Nivel and Clase as sticky context columns for horizontal scrolling', () => {
     usePlannerShellStore.getState().setActiveView('grid');
     const { container } = render(createElement(CenterContent));

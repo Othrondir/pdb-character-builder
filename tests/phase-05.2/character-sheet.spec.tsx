@@ -197,6 +197,38 @@ describe('phase 05.2 character sheet', () => {
     expect(fuerzaCell?.querySelector('.stat-mod')?.textContent).toBe('(+3)');
   });
 
+  it('applies every Discípulo del Dragón ability increase to the visible totals', () => {
+    const foundation = useCharacterFoundationStore.getState();
+    foundation.setRace('race:human' as CanonicalId);
+    for (const key of ['str', 'dex', 'con', 'int', 'wis', 'cha'] as const) {
+      foundation.setBaseAttribute(key, 10);
+    }
+
+    for (let level = 1; level <= 5; level += 1) {
+      useLevelProgressionStore
+        .getState()
+        .setLevelClassId(
+          level as ProgressionLevel,
+          'class:bard' as CanonicalId,
+        );
+    }
+    for (let level = 6; level <= 15; level += 1) {
+      useLevelProgressionStore
+        .getState()
+        .setLevelClassId(
+          level as ProgressionLevel,
+          'class:discipulodedragon' as CanonicalId,
+        );
+    }
+
+    render(createElement(CharacterSheet));
+
+    expect(getAttributeNumber('Fuerza')).toBe(18);
+    expect(getAttributeNumber('Constitucion')).toBe(12);
+    expect(getAttributeNumber('Inteligencia')).toBe(12);
+    expect(getAttributeNumber('Carisma')).toBe(12);
+  });
+
   it('shows real BAB and iterative attacks per round under BAB', () => {
     const foundation = useCharacterFoundationStore.getState();
     foundation.setRace('race:human' as any);
@@ -363,6 +395,20 @@ describe('phase 05.2 character sheet', () => {
     render(createElement(CharacterSheet));
 
     expect(getArmorClassValue()).toBe('13');
+  });
+
+  it('adds the Wisdom modifier to an unarmored monk armor class', () => {
+    const foundation = useCharacterFoundationStore.getState();
+    foundation.setRace('race:human' as CanonicalId);
+    foundation.setBaseAttribute('dex', 10);
+    foundation.setBaseAttribute('wis', 16);
+    useLevelProgressionStore
+      .getState()
+      .setLevelClassId(1 as ProgressionLevel, 'class:monk' as CanonicalId);
+
+    render(createElement(CharacterSheet));
+
+    expect(getArmorClassValue()).toBe('14');
   });
 
   it('shows CA 39 for the reference Brujo 16 with simulated level 16 equipment and CA 3 armor', () => {
