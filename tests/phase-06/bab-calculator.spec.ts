@@ -127,4 +127,19 @@ describe('phase 06 BAB calculator', () => {
       will: 9,
     });
   });
+
+  it('adds a uniform rules bonus to every displayed saving throw', () => {
+    const saves = computeSavingThrowTotals(
+      { 'class:warlock': 16 },
+      compiledClassCatalog,
+      { con: 14, dex: 14, wis: 8 },
+      4,
+    );
+
+    expect(saves).toEqual({
+      fortitude: 11,
+      reflex: 11,
+      will: 13,
+    });
+  });
 });

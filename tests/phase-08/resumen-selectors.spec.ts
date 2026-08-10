@@ -88,6 +88,27 @@ describe('useResumenViewModel', () => {
     expect(level16.cumulativeWill).toBe(9);
   });
 
+  it('includes the Umbra +4 luck bonus in cumulative saving throws', () => {
+    const foundation = useCharacterFoundationStore.getState();
+    foundation.setRace('race:human');
+    foundation.setSubrace('subrace:umbra');
+    foundation.setBaseAttribute('dex', 14);
+    foundation.setBaseAttribute('con', 12);
+    foundation.setBaseAttribute('wis', 8);
+
+    const progression = useLevelProgressionStore.getState();
+    for (let level = 1; level <= 16; level += 1) {
+      progression.setLevelClassId(level as any, 'class:warlock');
+    }
+
+    const { result } = renderHook(() => useResumenViewModel());
+    const level16 = result.current.progression[15];
+
+    expect(level16.cumulativeFort).toBe(11);
+    expect(level16.cumulativeRef).toBe(11);
+    expect(level16.cumulativeWill).toBe(13);
+  });
+
   it('emits no skill rows when no ranks have been assigned', () => {
     const { result } = renderHook(() => useResumenViewModel());
     expect(result.current.skills).toEqual([]);

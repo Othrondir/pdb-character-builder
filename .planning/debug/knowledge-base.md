@@ -4,6 +4,16 @@ Resolved debug sessions. Used by `gsd-debugger` to surface known-pattern hypothe
 
 ---
 
+## umbra-no-suma-cuatro-salvacio — El +4 de suerte solo existía como texto
+- **Date:** 2026-08-10
+- **Error patterns:** umbra, +4, salvaciones, suerte, hoja, resumen
+- **Root cause(s):** La plantilla describía `Tiros de salvación: +4 de suerte`, pero `PlannerSubraceMechanics` no representaba el bono y `computeSavingThrowTotals` no tenía una entrada para consumirlo.
+- **Fix:** Se añadió `savingThrowBonus` a las mecánicas de subraza, Umbra lo fija en 4 para todas sus variantes y hoja/resumen lo pasan al cálculo común.
+- **Files changed:** apps/planner/src/data/race-catalog.ts, packages/rules-engine/src/feats/bab-calculator.ts, apps/planner/src/components/shell/character-sheet.tsx, apps/planner/src/features/summary/resumen-selectors.ts, tests/phase-05.2/character-sheet.spec.tsx, tests/phase-06/bab-calculator.spec.ts, tests/phase-08/resumen-selectors.spec.ts, tests/phase-12.1/human-subraces.spec.ts
+- **Why not caught:** El rasgo estaba validado únicamente como contenido descriptivo; no había una regresión que contrastase las salvaciones finales de una plantilla Umbra.
+- **Recurrence guard:** Pruebas integradas fijan 11/11/13 para Brujo 16 Umbra en hoja y resumen, y comprueban el +4 estructurado en las 13 variantes parentales.
+---
+
 ## umbra-bono-habilidad-por-nivel — Umbra heredaba el punto humano recurrente
 - **Date:** 2026-08-10
 - **Error patterns:** umbra, humano, +1 punto de habilidad por nivel, plantilla, nivel 2

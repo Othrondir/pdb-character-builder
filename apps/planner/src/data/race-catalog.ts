@@ -15,6 +15,7 @@ export type PlannerSkillBonuses = Partial<Record<string, number>>;
 
 export interface PlannerSubraceMechanics {
   abilityAdjustments: PlannerSubraceAbilityAdjustments;
+  savingThrowBonus: number;
   skillBonuses: PlannerSkillBonuses;
 }
 
@@ -24,6 +25,7 @@ interface CuratedSubraceTemplate {
   humanId: string;
   key: string;
   label: string;
+  savingThrowBonus?: number;
   skillBonuses: PlannerSkillBonuses;
   sourceRow: number;
 }
@@ -38,6 +40,7 @@ interface CuratedStandaloneSubrace {
   id: string;
   label: string;
   parentRaceId: string;
+  savingThrowBonus?: number;
   skillBonuses: PlannerSkillBonuses;
   sourceRow: number;
 }
@@ -304,6 +307,7 @@ const CURATED_SUBRACE_TEMPLATES: CuratedSubraceTemplate[] = [
     humanId: 'subrace:umbra',
     key: 'umbra',
     label: 'Umbra',
+    savingThrowBonus: 4,
     skillBonuses: {
       'skill:avistar': 4,
       'skill:escuchar': 4,
@@ -396,6 +400,7 @@ function createCuratedSubraces() {
       });
       mechanics.set(id, {
         abilityAdjustments: { ...template.abilityAdjustments },
+        savingThrowBonus: template.savingThrowBonus ?? 0,
         skillBonuses: { ...template.skillBonuses },
       });
     });
@@ -412,6 +417,7 @@ function createCuratedSubraces() {
     });
     mechanics.set(subrace.id, {
       abilityAdjustments: { ...subrace.abilityAdjustments },
+      savingThrowBonus: subrace.savingThrowBonus ?? 0,
       skillBonuses: { ...subrace.skillBonuses },
     });
   });
@@ -425,6 +431,14 @@ export const plannerSubraceMechanicsById: ReadonlyMap<
   string,
   PlannerSubraceMechanics
 > = CURATED_BASIC_SUBRACES.mechanics;
+
+export function getPlannerSubraceSavingThrowBonus(
+  subraceId: string | null | undefined,
+): number {
+  return subraceId == null
+    ? 0
+    : (plannerSubraceMechanicsById.get(subraceId)?.savingThrowBonus ?? 0);
+}
 
 export const plannerRaceSkillBonusesById: ReadonlyMap<
   string,

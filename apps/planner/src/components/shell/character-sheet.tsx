@@ -23,6 +23,7 @@ import {
 import { getAutoGrantedFeatIdsThroughClassLevel } from '@rules-engine/feats/feat-eligibility';
 import type { CanonicalId } from '@rules-engine/contracts/canonical-id';
 import { useBodyScrollLock } from '@planner/lib/a11y/use-body-scroll-lock';
+import { getPlannerSubraceSavingThrowBonus } from '@planner/data/race-catalog';
 
 const ATTRIBUTE_LABELS: Record<AttributeKey, string> = {
   str: 'Fuerza',
@@ -648,7 +649,12 @@ function StatsPanel() {
     : null;
   const babDisplay = bab === null ? '--' : formatSigned(bab);
   const savingThrows = hasAnyClass
-    ? computeSavingThrowTotals(classLevels, plannerClassCatalog, finalAttributes)
+    ? computeSavingThrowTotals(
+        classLevels,
+        plannerClassCatalog,
+        finalAttributes,
+        getPlannerSubraceSavingThrowBonus(foundationState.subraceId),
+      )
     : null;
   const displayedSavingThrows =
     savingThrows === null

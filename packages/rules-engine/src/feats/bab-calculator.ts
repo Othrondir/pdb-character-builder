@@ -139,19 +139,27 @@ export function computeWillSave(
 }
 
 /**
- * Compute displayed saving throws: class progression base + ability modifier.
+ * Compute displayed saving throws: class progression base + ability modifier
+ * + a uniform rules bonus (for example, Umbra's +4 luck bonus).
  */
 export function computeSavingThrowTotals(
   classLevels: Record<string, number>,
   classCatalog: ClassCatalog,
   abilityScores: SavingThrowAbilityScores,
+  uniformBonus = 0,
 ): SavingThrowTotals {
   return {
     fortitude:
-      computeFortSave(classLevels, classCatalog) + abilityModifier(abilityScores.con),
+      computeFortSave(classLevels, classCatalog) +
+      abilityModifier(abilityScores.con) +
+      uniformBonus,
     reflex:
-      computeRefSave(classLevels, classCatalog) + abilityModifier(abilityScores.dex),
+      computeRefSave(classLevels, classCatalog) +
+      abilityModifier(abilityScores.dex) +
+      uniformBonus,
     will:
-      computeWillSave(classLevels, classCatalog) + abilityModifier(abilityScores.wis),
+      computeWillSave(classLevels, classCatalog) +
+      abilityModifier(abilityScores.wis) +
+      uniformBonus,
   };
 }

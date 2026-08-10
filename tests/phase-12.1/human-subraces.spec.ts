@@ -109,6 +109,21 @@ describe('quick 260605-d4e / 260606-f6g — curated basic-race subraces', () => 
     }
   });
 
+  it('models the +4 saving-throw bonus for every curated Umbra variant', () => {
+    for (const raceId of BASIC_SUBRACE_PARENT_RACE_IDS) {
+      const umbra = plannerRaceCatalog.subraces.find(
+        (subrace) =>
+          subrace.parentRaceId === raceId && subrace.label === 'Umbra',
+      );
+
+      expect(umbra, `missing Umbra for ${raceId}`).toBeDefined();
+      expect(
+        plannerSubraceMechanicsById.get(umbra!.id)?.savingThrowBonus,
+        `wrong Umbra saving-throw bonus for ${raceId}`,
+      ).toBe(4);
+    }
+  });
+
   it('does not generate curated subraces under Duergar', () => {
     const duergarSubraces = plannerRaceCatalog.subraces.filter(
       (subrace) => subrace.parentRaceId === 'race:duergar',

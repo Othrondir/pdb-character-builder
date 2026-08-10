@@ -19,6 +19,7 @@ import {
 } from '@rules-engine/feats/bab-calculator';
 import { determineFeatSlots } from '@rules-engine/feats/feat-eligibility';
 import type { ProgressionLevel } from '@planner/lib/sections';
+import { getPlannerSubraceSavingThrowBonus } from '@planner/data/race-catalog';
 
 type ProgressionRow = {
   level: ProgressionLevel;
@@ -198,6 +199,7 @@ export function useResumenViewModel(): ResumenViewModel {
           classLevels,
           plannerClassCatalog,
           abilityTotalsAtLevel,
+          getPlannerSubraceSavingThrowBonus(foundation.subraceId),
         )
       : null;
 

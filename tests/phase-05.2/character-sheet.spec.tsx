@@ -347,6 +347,19 @@ describe('phase 05.2 character sheet', () => {
     expect(getDerivedValue('Voluntad')).toBe('9');
   });
 
+  it('adds the Umbra +4 luck bonus to every saving throw', () => {
+    setupScreenshotWarlock16();
+    useCharacterFoundationStore
+      .getState()
+      .setSubrace('subrace:umbra' as CanonicalId);
+
+    render(createElement(CharacterSheet));
+
+    expect(getDerivedValue('Fortaleza')).toBe('11');
+    expect(getDerivedValue('Reflejos')).toBe('11');
+    expect(getDerivedValue('Voluntad')).toBe('13');
+  });
+
   it('adds equipment save bonuses on top of final ability-modified saving throws', () => {
     setupScreenshotWarlock16();
 
