@@ -165,6 +165,33 @@ describe('Phase 12.4-03 — per-level-budget selector (SPEC R3)', () => {
       expect(budget.skillPoints.budget).toBe(3);
     });
 
+    it('Umbra keeps the human L1 grants but not the recurring skill point at L2', () => {
+      const build = buildSnapshot({
+        raceId: 'race:human',
+        subraceId: 'subrace:umbra',
+        classByLevel: { 1: 'class:fighter', 2: 'class:fighter' },
+      });
+
+      const levelOne = computePerLevelBudget(
+        build,
+        1,
+        classInput,
+        featInput,
+        raceInput,
+      );
+      const levelTwo = computePerLevelBudget(
+        build,
+        2,
+        classInput,
+        featInput,
+        raceInput,
+      );
+
+      expect(levelOne.featSlots.raceBonus).toBe(1);
+      expect(levelOne.skillPoints.budget).toBe(12);
+      expect(levelTwo.skillPoints.budget).toBe(2);
+    });
+
     it('L3 Guerrero: general only', () => {
       const build = buildSnapshot({
         classByLevel: sameClassRun('class:fighter', 3),

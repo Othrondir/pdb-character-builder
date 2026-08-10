@@ -128,4 +128,28 @@ describe('quick 260606-i9j — racial and subrace skill bonuses', () => {
       total: 8,
     });
   });
+
+  it('keeps the human skill-point grant at level 1 for Umbra without granting +1 at level 2', () => {
+    setupL1Rogue('race:human' as CanonicalId, 'subrace:umbra' as CanonicalId);
+
+    const levelOneSheet = selectActiveSkillSheetView(
+      useSkillStore.getState(),
+      useLevelProgressionStore.getState(),
+      useCharacterFoundationStore.getState(),
+    );
+
+    useLevelProgressionStore
+      .getState()
+      .setLevelClassId(2, 'class:rogue' as CanonicalId);
+    useSkillStore.getState().setActiveLevel(2);
+
+    const levelTwoSheet = selectActiveSkillSheetView(
+      useSkillStore.getState(),
+      useLevelProgressionStore.getState(),
+      useCharacterFoundationStore.getState(),
+    );
+
+    expect(levelOneSheet.availablePoints).toBe(32);
+    expect(levelTwoSheet.availablePoints).toBe(11);
+  });
 });

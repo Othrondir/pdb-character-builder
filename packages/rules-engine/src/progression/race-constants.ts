@@ -10,6 +10,7 @@ import type { CanonicalId } from '../contracts/canonical-id';
  * NOT grant a bonus feat at L1; this is the explicit Puerta-canon allowlist.
  */
 export const HUMAN_RACE_ID = 'race:human' as const;
+export const UMBRA_SUBRACE_ID = 'subrace:umbra' as const;
 
 export const RACE_L1_BONUS_FEATS: ReadonlySet<string> = new Set<CanonicalId>([
   'race:human' as CanonicalId,
@@ -66,10 +67,23 @@ export const RACE_SKILL_POINT_BONUSES: ReadonlyMap<
 
 export function getRaceSkillPointBonus(
   raceId: string | null | undefined,
+  subraceId?: string | null,
 ): RaceSkillPointBonus {
   if (raceId == null) {
     return NO_RACE_SKILL_POINT_BONUS;
   }
 
-  return RACE_SKILL_POINT_BONUSES.get(raceId) ?? NO_RACE_SKILL_POINT_BONUS;
+  const raceBonus =
+    RACE_SKILL_POINT_BONUSES.get(raceId) ?? NO_RACE_SKILL_POINT_BONUS;
+
+  // Umbra is applied after the human level-1 grants. It keeps those four
+  // skill points, but it is no longer human for the recurring +1/level.
+  if (raceId === HUMAN_RACE_ID && subraceId === UMBRA_SUBRACE_ID) {
+    return {
+      firstLevel: raceBonus.firstLevel,
+      laterLevels: 0,
+    };
+  }
+
+  return raceBonus;
 }

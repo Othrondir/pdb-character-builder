@@ -446,6 +446,7 @@ function buildSnapshotFromStores(
 
   return {
     raceId: foundationState.raceId,
+    subraceId: foundationState.subraceId,
     classByLevel,
     abilityScores: {
       int: levelOneAttributes.int,

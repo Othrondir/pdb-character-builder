@@ -111,7 +111,10 @@ export function createSkillLevelInput(
 ): SkillLevelInput {
   const progressionRecord =
     progressionState.levels.find((record) => record.level === skillRecord.level) ?? null;
-  const raceSkillBonus = getRaceSkillPointBonus(foundationState.raceId);
+  const raceSkillBonus = getRaceSkillPointBonus(
+    foundationState.raceId,
+    foundationState.subraceId,
+  );
 
   return {
     allocations: skillRecord.allocations,

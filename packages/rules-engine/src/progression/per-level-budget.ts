@@ -111,6 +111,8 @@ export interface PerLevelBudget {
 export interface BuildSnapshot {
   /** Race id (e.g. `'race:human'`) or null when no race chosen yet */
   raceId: string | null;
+  /** Optional template/subrace id used by origin-specific progression rules. */
+  subraceId?: string | null;
   /** Class id per level, or null when the level has not been assigned yet */
   classByLevel: Record<number, string | null>;
   /** Starting ability scores (post-race modifiers applied upstream) */
@@ -226,7 +228,7 @@ export function computePerLevelBudget(
     (build.abilityScores.int + build.intAbilityIncreasesBeforeLevel(level) - 10) / 2,
   );
   const classSkillBase = classRow?.skillPointsPerLevel ?? 2;
-  const raceSkillBonus = getRaceSkillPointBonus(build.raceId);
+  const raceSkillBonus = getRaceSkillPointBonus(build.raceId, build.subraceId);
   const skillBudget = getSkillPointBudget({
     bonusSkillPointsAtFirstLevel: raceSkillBonus.firstLevel,
     bonusSkillPointsPerLevel: raceSkillBonus.laterLevels,
