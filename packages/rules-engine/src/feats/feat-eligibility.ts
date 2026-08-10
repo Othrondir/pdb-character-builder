@@ -151,8 +151,10 @@ export function isSelectableGeneralFeatEntry(
   );
 }
 
-/** General feat levels: character levels 1, 3, 6, 9, 12, 15 */
-const GENERAL_FEAT_LEVELS = [1, 3, 6, 9, 12, 15];
+/** Standard general-feat cadence: level 1, then every three character levels. */
+function isGeneralFeatLevel(characterLevel: number): boolean {
+  return characterLevel === 1 || (characterLevel >= 3 && characterLevel % 3 === 0);
+}
 
 /**
  * Legacy fallback bonus-feat schedules (D-01 fallback role). Plan 16-01 landed
@@ -184,7 +186,8 @@ const LEGACY_CLASS_BONUS_FEAT_SCHEDULES: Record<string, number[]> = {
  * Determine feat slots available at a given character level.
  *
  * Auto-granted feats (list=3 with grantedOnLevel) are collected.
- * General feat slot is available at character levels 1, 3, 6, 9, 12, 15.
+ * General feat slot is available at level 1 and every three character levels
+ * thereafter (3, 6, 9, 12, 15, 18, ...).
  * Class bonus feat slot is detected from classFeatLists entries where
  * list=1/2 with grantedOnLevel matching classLevelInClass,
  * OR from `compiledClass.bonusFeatSchedule` (D-01 primary) with
@@ -243,7 +246,7 @@ export function determineFeatSlots(
     }
   }
 
-  const generalFeatSlot = GENERAL_FEAT_LEVELS.includes(characterLevel);
+  const generalFeatSlot = isGeneralFeatLevel(characterLevel);
 
   // Phase 16 (D-04 + D-06) — race-bonus feat at character level 1 for the
   // Puerta-canon allowlist. The allowlist lives

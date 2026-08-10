@@ -79,7 +79,7 @@ export interface RaceCatalogInput {
 /** Per-level feat-slot + skill-point budget, computed from build + catalogs. */
 export interface PerLevelBudget {
   featSlots: {
-    /** General feat slot (character-level cadence: 1, 3, 6, 9, 12, 15) */
+    /** General feat slot (character-level cadence: 1, then every 3 levels) */
     general: number;
     /** Class bonus feat slot (class-level cadence per class) */
     classBonus: number;

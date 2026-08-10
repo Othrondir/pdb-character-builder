@@ -65,8 +65,8 @@ describe('phase 06 feat slot determination', () => {
     expect(slots.generalFeatSlot).toBe(true);
   });
 
-  it('grants general feat slots at levels 6, 9, 12, 15', () => {
-    for (const level of [6, 9, 12, 15]) {
+  it('grants general feat slots at levels 6, 9, 12, 15, 18', () => {
+    for (const level of [6, 9, 12, 15, 18]) {
       const slots = determineFeatSlots(
         createBuildState({
           characterLevel: level,
