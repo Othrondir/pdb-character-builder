@@ -10,7 +10,32 @@ import type { CanonicalId } from '../contracts/canonical-id';
  * NOT grant a bonus feat at L1; this is the explicit Puerta-canon allowlist.
  */
 export const HUMAN_RACE_ID = 'race:human' as const;
-export const UMBRA_SUBRACE_ID = 'subrace:umbra' as const;
+
+const CURATED_TEMPLATE_SUBRACE_IDS_BY_PARENT_RACE: ReadonlyMap<
+  string,
+  ReadonlySet<string>
+> = new Map([
+  [
+    HUMAN_RACE_ID,
+    new Set([
+      'subrace:liche',
+      'subrace:licantropo',
+      'subrace:umbra',
+      'subrace:vampiro',
+      'subrace:engendro-vampirico',
+    ]),
+  ],
+  [
+    'race:halfelf',
+    new Set([
+      'subrace:halfelf-liche',
+      'subrace:halfelf-licantropo',
+      'subrace:halfelf-umbra',
+      'subrace:halfelf-vampiro',
+      'subrace:halfelf-engendro',
+    ]),
+  ],
+]);
 
 export const RACE_L1_BONUS_FEATS: ReadonlySet<string> = new Set<CanonicalId>([
   'race:human' as CanonicalId,
@@ -76,9 +101,11 @@ export function getRaceSkillPointBonus(
   const raceBonus =
     RACE_SKILL_POINT_BONUSES.get(raceId) ?? NO_RACE_SKILL_POINT_BONUS;
 
-  // Umbra is applied after the human level-1 grants. It keeps those four
-  // skill points, but it is no longer human for the recurring +1/level.
-  if (raceId === HUMAN_RACE_ID && subraceId === UMBRA_SUBRACE_ID) {
+  const curatedTemplateIds = CURATED_TEMPLATE_SUBRACE_IDS_BY_PARENT_RACE.get(raceId);
+
+  // Curated templates are applied after their parent race's level-1 grants.
+  // They keep those four skill points, but not the recurring +1/level.
+  if (subraceId != null && curatedTemplateIds?.has(subraceId)) {
     return {
       firstLevel: raceBonus.firstLevel,
       laterLevels: 0,
