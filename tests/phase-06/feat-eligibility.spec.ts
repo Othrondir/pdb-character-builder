@@ -810,4 +810,103 @@ describe('phase 06 feat eligibility filtering', () => {
       result.generalFeats.some((f) => f.id === 'feat:spellfocusabj'),
     ).toBe(true);
   });
+
+  it.each([
+    ['class:cleric', 'wis'],
+    ['class:druid', 'wis'],
+    ['class:almapredilecta', 'cha'],
+  ] as const)(
+    'includes basic spell focus variants for full divine caster %s at level 1',
+    (classId, castingAbility) => {
+      const result = getEligibleFeats(
+        createBuildState({
+          abilityScores: {
+            str: 10,
+            dex: 10,
+            con: 10,
+            int: 10,
+            wis: castingAbility === 'wis' ? 11 : 10,
+            cha: castingAbility === 'cha' ? 11 : 10,
+          },
+          characterLevel: 1,
+          classLevels: { [classId]: 1 },
+          activeClassIdAtLevel: classId,
+        }),
+        classId,
+        1,
+        compiledFeatCatalog,
+        compiledClassCatalog,
+      );
+
+      expect(
+        result.generalFeats.some((f) => f.id === 'feat:spellfocusabj'),
+      ).toBe(true);
+    },
+  );
+
+  it.each([
+    'class:paladin',
+    'class:ranger',
+    'class:paladin-antiguos',
+    'class:paladin-oscuro',
+    'class:paladin-vengador',
+  ] as const)(
+    'includes basic spell focus variants for partial divine caster %s once it can cast',
+    (classId) => {
+      const result = getEligibleFeats(
+        createBuildState({
+          abilityScores: { str: 10, dex: 10, con: 10, int: 10, wis: 11, cha: 10 },
+          characterLevel: 6,
+          classLevels: { [classId]: 6 },
+          activeClassIdAtLevel: classId,
+        }),
+        classId,
+        6,
+        compiledFeatCatalog,
+        compiledClassCatalog,
+      );
+
+      expect(
+        result.generalFeats.some((f) => f.id === 'feat:spellfocusabj'),
+      ).toBe(true);
+    },
+  );
+
+  it('includes basic spell focus variants from a divine prestige table when prior casting qualifies', () => {
+    const result = getEligibleFeats(
+      createBuildState({
+        abilityScores: { str: 10, dex: 10, con: 10, int: 10, wis: 15, cha: 10 },
+        characterLevel: 6,
+        classLevels: { 'class:cleric': 5, 'class:teurgo': 1 },
+        activeClassIdAtLevel: 'class:teurgo',
+      }),
+      'class:teurgo',
+      1,
+      compiledFeatCatalog,
+      compiledClassCatalog,
+    );
+
+    expect(
+      result.generalFeats.some((f) => f.id === 'feat:spellfocusabj'),
+    ).toBe(true);
+  });
+
+  it('keeps basic spell focus variants unavailable before partial divine spellcasting begins', () => {
+    const result = getEligibleFeats(
+      createBuildState({
+        abilityScores: { str: 10, dex: 10, con: 10, int: 10, wis: 11, cha: 10 },
+        characterLevel: 3,
+        classLevels: { 'class:paladin': 3 },
+        activeClassIdAtLevel: 'class:paladin',
+      }),
+      'class:paladin',
+      3,
+      compiledFeatCatalog,
+      compiledClassCatalog,
+    );
+
+    expect(
+      result.generalFeats.some((f) => f.id === 'feat:spellfocusabj'),
+    ).toBe(false);
+  });
 });

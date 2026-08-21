@@ -114,8 +114,16 @@ export function isSelectableClassScopedGeneralFeat(
     return false;
   }
 
+  // Puerta encodes the same selectable family inconsistently: arcane tables
+  // and Druid use list=1, while Cleric, Favored Soul, Paladin variants and
+  // other divine tables use list=0,onMenu=false. For this curated family,
+  // class-table membership plus an ungranted non-passive row is the stable
+  // signal; spell access is still enforced by the feat prerequisite evaluator.
   return classFeatLists[classId]?.some(
-    (entry) => entry.featId === feat.id && isManualClassBonusFeatEntry(entry),
+    (entry) =>
+      entry.featId === feat.id &&
+      entry.grantedOnLevel == null &&
+      entry.list !== 3,
   ) ?? false;
 }
 

@@ -86,6 +86,23 @@ function setupHechiceroLevel3(): void {
   useFeatStore.getState().setActiveLevel(3 as ProgressionLevel);
 }
 
+function setupClerigoLevel1(): void {
+  useCharacterFoundationStore
+    .getState()
+    .setRace('race:elf' as CanonicalId);
+  useCharacterFoundationStore
+    .getState()
+    .setAlignment('alignment:lawful-good' as CanonicalId);
+  useCharacterFoundationStore.getState().setBaseAttribute('wis', 11);
+  useLevelProgressionStore
+    .getState()
+    .setLevelClassId(1 as ProgressionLevel, 'class:cleric' as CanonicalId);
+  useLevelProgressionStore
+    .getState()
+    .setActiveLevel(1 as ProgressionLevel);
+  useFeatStore.getState().setActiveLevel(1 as ProgressionLevel);
+}
+
 // --------------------------------------------------------------------------
 // Suite
 // --------------------------------------------------------------------------
@@ -297,6 +314,18 @@ describe('Phase 12.4-08 — feat-family fold + inline expander (SPEC R7)', () =>
 
     it('B7: Hechicero N3 muestra Soltura con una escuela de magia en dotes generales', () => {
       setupHechiceroLevel3();
+      render(createElement(FeatBoard));
+
+      const spellFocusFamilyRow = document.querySelector<HTMLButtonElement>(
+        'section[data-slot-section="feats"] button[data-family-id="feat:spell-focus"]',
+      );
+
+      expect(spellFocusFamilyRow).not.toBeNull();
+      expect(spellFocusFamilyRow).toHaveAttribute('aria-disabled', 'false');
+    });
+
+    it('B8: Clérigo N1 muestra Soltura con una escuela de magia seleccionable', () => {
+      setupClerigoLevel1();
       render(createElement(FeatBoard));
 
       const spellFocusFamilyRow = document.querySelector<HTMLButtonElement>(
