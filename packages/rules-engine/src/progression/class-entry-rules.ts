@@ -25,6 +25,7 @@ interface FoundationSnapshot {
 }
 
 export interface ClassRequirementRow {
+  allowedAlignmentIds?: CanonicalId[];
   label: string;
   status: ValidationStatus;
 }
@@ -39,6 +40,7 @@ export interface CollectVisibleClassOptionView {
   id: CanonicalId;
   kind: 'base' | 'prestige';
   label: string;
+  requirementRows: ClassRequirementRow[];
   selected: boolean;
   status: ValidationStatus;
 }
@@ -132,22 +134,19 @@ export function evaluateClassEntry(
     }
   }
 
-  if (input.classRecord.implementedRequirements.allowedAlignmentIds) {
+  const { allowedAlignmentIds } = input.classRecord.implementedRequirements;
+  if (allowedAlignmentIds) {
     const alignmentId = input.foundation.alignmentId;
     const status: ValidationStatus =
       alignmentId === null
         ? 'blocked'
-        : input.classRecord.implementedRequirements.allowedAlignmentIds.includes(
-              alignmentId,
-            )
+        : allowedAlignmentIds.includes(alignmentId)
           ? 'legal'
           : 'illegal';
 
     requirementRows.push({
-      label:
-        ALIGNMENT_LABELS[
-          input.classRecord.implementedRequirements.allowedAlignmentIds[0]
-        ] ?? 'Alineamiento válido',
+      allowedAlignmentIds,
+      label: ALIGNMENT_LABELS[allowedAlignmentIds[0]] ?? 'Alineamiento válido',
       status,
     });
 
@@ -176,6 +175,7 @@ export function collectVisibleClassOptions(
       id: classRecord.id,
       kind: classRecord.kind,
       label: classRecord.label,
+      requirementRows: evaluation.requirementRows,
       selected: input.selectedClassId === classRecord.id,
       status: evaluation.summaryStatus,
     };

@@ -1,7 +1,6 @@
 import type { CanonicalId } from '@rules-engine/contracts/canonical-id';
 import {
   collectVisibleClassOptions,
-  evaluateClassEntry,
   type ClassRequirementRow,
 } from '@rules-engine/progression/class-entry-rules';
 import { getLevelGainsForSelection } from '@rules-engine/progression/level-gains';
@@ -23,6 +22,7 @@ import {
 import { shellCopyEs } from '@planner/lib/copy/es';
 import {
   ATTRIBUTE_KEYS,
+  phase03FoundationFixture,
   type AttributeKey,
 } from '@planner/features/character-foundation/foundation-fixture';
 import {
@@ -111,6 +111,7 @@ export interface ClassOptionView {
   id: CanonicalId;
   kind: PlannerClassKind;
   label: string;
+  requirementRows: RequirementRowView[];
   selected: boolean;
   status: ProgressionStatus;
 }
@@ -212,6 +213,22 @@ export function selectLevelRail(
   });
 }
 
+const alignmentNames = new Map(
+  phase03FoundationFixture.alignments.map(({ id, label }) => [id, label]),
+);
+const alignmentAlternatives = new Intl.ListFormat('es', { type: 'disjunction' });
+
+function describeAlignment(allowed: CanonicalId[]): string {
+  const options = phase03FoundationFixture.alignments.filter(({ id }) =>
+    allowed.includes(id),
+  );
+  if (options.length === 3 && options.every((item) => item.goodEvil === 'evil')) {
+    return 'Requiere alineamiento maligno';
+  }
+  const names = alignmentAlternatives.format(options.map((item) => item.label));
+  return `Alineamientos permitidos: ${names}`;
+}
+
 export function selectClassOptionsForLevel(
   progressionState: LevelProgressionStoreState,
   foundationState: CharacterFoundationStoreState,
@@ -220,6 +237,8 @@ export function selectClassOptionsForLevel(
   const selectedClassId =
     progressionState.levels.find((record) => record.level === level)?.classId ?? null;
   const normalizedSelectedClassId = resolveLegacyPlannerClassId(selectedClassId);
+  const alignmentId = foundationState.alignmentId;
+  const currentAlignment = (alignmentId && alignmentNames.get(alignmentId)) ?? 'Sin elegir';
 
   return collectVisibleClassOptions({
     classes: phase04ClassFixture.classes,
@@ -240,6 +259,14 @@ export function selectClassOptionsForLevel(
       id: option.id,
       kind: option.kind,
       label: option.label,
+      requirementRows: option.requirementRows.map((row) => {
+        if (!row.allowedAlignmentIds) return row;
+        const required = describeAlignment(row.allowedAlignmentIds);
+        return {
+          ...row,
+          label: row.status === 'legal' ? required : `${required} (actual: ${currentAlignment})`,
+        };
+      }),
       selected: option.selected,
       status: combineStatuses([
         option.status,
@@ -263,12 +290,7 @@ export function selectActiveLevelSheetView(
     activeRecord.level,
   );
   const classRecord = getPhase04ClassRecord(activeRecord.classId);
-  const classEvaluation = classRecord
-    ? evaluateClassEntry({
-        classRecord,
-        foundation: createFoundationSnapshot(foundationState),
-      })
-    : null;
+  const selectedOption = classOptions.find((option) => option.selected);
   const gains = getLevelGainsForSelection({
     abilityIncreaseLevels: phase04ClassFixture.abilityIncreaseLevels,
     classRecord,
@@ -294,7 +316,7 @@ export function selectActiveLevelSheetView(
       revalidatedRecord?.inheritedFromLevel !== null
         ? shellCopyEs.progression.repairCallout
         : null,
-    requirementRows: classEvaluation?.requirementRows ?? [],
+    requirementRows: selectedOption?.requirementRows ?? [],
     status: (revalidatedRecord?.status ?? 'pending') as ProgressionStatus,
     title: shellCopyEs.progression.levelSheetHeading,
   };

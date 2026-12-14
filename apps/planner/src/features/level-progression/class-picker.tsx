@@ -9,8 +9,8 @@
  *   - `option.status === 'blocked'` (from `evaluateMulticlassLegality` in
  *     `selectClassOptionsForLevel`) → CLAS-03 regression bridge.
  *   - `reachableAtLevelN` (pure rules-engine helper) → prestige prereq gate
- *     (R1 / D-02). Emits `aria-disabled="true"` + inline italic reason copy
- *     from `result.blockers[0]?.label`.
+ *     (R1 / D-02). The checklist also shows the alignment verdict from
+ *     class entry, independently of any multiclass restrictions.
  *
  * Prestige prereq enrichment is wired via planner-local overrides in
  * `prestige-prereq-data.ts` (`getPrestigeDecodedPrereqs`) — keeps the
@@ -23,6 +23,7 @@
  * `Requisitos en revisión` (branch 3 of `reachableAtLevelN`).
  */
 
+import { useId } from 'react';
 import type { CanonicalId } from '@rules-engine/contracts/canonical-id';
 import {
   reachableAtLevelN,
@@ -180,25 +181,34 @@ function anyClassLevelLabel(
 function buildPrestigeRequirementViews(
   classRow: ClassPrereqInput,
   gateBuildState: PrestigeGateBuildState,
+  option: ClassOptionView,
 ): PrestigeRequirementView[] {
   if (classRow.isBase) {
     return [];
   }
 
-  const prereqs = classRow.decodedPrereqs;
-  if (!prereqs) {
-    return [
-      {
-        key: `${classRow.id}:unvetted`,
-        label: 'Requisitos en revisión',
-        status: 'pending',
-        statusLabel: 'Pendiente',
-        valueLabel: null,
-      },
-    ];
+  const requirements: PrestigeRequirementView[] = [];
+  const alignment = option.requirementRows.find((row) => row.allowedAlignmentIds);
+  if (alignment) {
+    addRequirement(requirements, {
+      key: `${classRow.id}:alignment`,
+      label: alignment.label,
+      met: alignment.status === 'legal',
+      unmetLabel: 'Bloquea',
+    });
   }
 
-  const requirements: PrestigeRequirementView[] = [];
+  const prereqs = classRow.decodedPrereqs;
+  if (!prereqs) {
+    requirements.push({
+      key: `${classRow.id}:unvetted`,
+      label: 'Requisitos en revisión',
+      status: 'pending',
+      statusLabel: 'Pendiente',
+      valueLabel: null,
+    });
+    return requirements;
+  }
 
   if (prereqs.minBab !== undefined) {
     addRequirement(requirements, {
@@ -462,7 +472,7 @@ function ClassPickerRow({
   onSelect,
   option,
 }: ClassPickerRowProps) {
-  const isPrestige = option.kind === 'prestige';
+  const requirementsId = useId();
 
   // Gate 1 — prestige reachability (R1 / D-02). Base classes short-circuit to
   // { reachable: true }. enriched reflects whether planner-local overrides
@@ -491,17 +501,18 @@ function ClassPickerRow({
   // Gate 2 — class legality (CLAS-03 bridge + strict validation). If the
   // underlying selector marks this option blocked or illegal, the row MUST be
   // aria-disabled regardless of the prestige gate verdict.
-  const validationBlocked =
-    option.status === 'blocked' || option.status === 'illegal';
-
-  const disabled = validationBlocked || !gateResult.reachable;
-  const prestigeRequirements = isPrestige
-    ? buildPrestigeRequirementViews(classRow, effectiveGateBuildState)
-    : [];
+  const status =
+    gateResult.reachable || option.status === 'illegal' ? option.status : 'blocked';
+  const disabled = status === 'blocked' || status === 'illegal';
+  const prestigeRequirements = buildPrestigeRequirementViews(
+    classRow,
+    effectiveGateBuildState,
+    option,
+  );
 
   const rowClass = [
     'class-picker__row',
-    `is-${option.status}`,
+    `is-${status}`,
     disabled ? 'class-picker__row--blocked' : null,
     option.selected ? 'class-picker__row--active is-selected' : null,
   ]
@@ -512,7 +523,8 @@ function ClassPickerRow({
     <li>
       <button
         aria-disabled={disabled ? 'true' : 'false'}
-        aria-label={`${option.label} ${STATUS_LABELS[option.status]}`}
+        aria-describedby={prestigeRequirements.length ? requirementsId : undefined}
+        aria-label={`${option.label} ${STATUS_LABELS[status]}`}
         aria-pressed={option.selected}
         className={rowClass}
         data-class-id={option.id}
@@ -523,8 +535,8 @@ function ClassPickerRow({
         <span className="class-picker__label">{option.label}</span>
         {prestigeRequirements.length > 0 ? (
           <span
-            aria-label="Requisitos"
             className="class-picker__requirements"
+            id={requirementsId}
             role="list"
           >
             {prestigeRequirements.map((requirement) => (

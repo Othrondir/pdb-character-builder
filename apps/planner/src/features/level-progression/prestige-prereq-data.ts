@@ -266,6 +266,7 @@ export const PRESTIGE_PREREQ_OVERRIDES: Partial<
   },
   'class:assassin': {
     minSkillRanks: [
+      skill('skill:disfrazarse', 4, 'Disfrazarse'),
       skill('skill:moversesigilosamente', 8, 'Moverse sigilosamente'),
       skill('skill:esconderse', 8, 'Esconderse'),
     ],
